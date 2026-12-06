@@ -1,0 +1,33 @@
+name: repo-size-watch
+
+# Weekly check of the repo's total size on GitHub (all history included, not just the current files).
+#   over 400 MB: a yellow warning on the run (no email)
+#   over 500 MB: the run fails (red X, and an email to the repo owner)
+# Fix when it fails: replace the repo with a fresh single-commit copy (see "Pictures and size" in CLAUDE.md).
+# Rewriting history or force-pushing does not help: GitHub keeps the old pictures.
+# Run it by hand any time: Actions tab, "repo-size-watch", "Run workflow".
+on:
+  schedule:
+    - cron: '23 13 * * 1'   # Mondays 13:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - name: repo size vs thresholds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          kb=$(gh api "repos/$GITHUB_REPOSITORY" --jq .size)
+          mb=$((kb / 1024))
+          echo "Repo size on GitHub: ${mb} MB (fresh-copy threshold 500 MB)" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$mb" -ge 500 ]; then
+            echo "::error::Repo is ${mb} MB, over 500 MB. Time for a fresh copy: see CLAUDE.md, Pictures and size."
+            exit 1
+          elif [ "$mb" -ge 400 ]; then
+            echo "::warning::Repo is ${mb} MB, over the 400 MB early warning."
+          fi

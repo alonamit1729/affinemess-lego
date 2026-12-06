@@ -10,5 +10,6 @@ Served by GitHub Pages at **https://lego.affinemess.com** and linked from the Ap
 - `img/`: renders and the contents page's cards.
 
 The pictures are rendered with Blender from the brick plans; the pipelines live outside this repo.
-Moved here from `alonamit1729/affinemess-applets` (`lego-models.html` and `tools/lego-models/`) on 2026-12-05,
+Moved here from `alonamit1729/affinemess-applets` (`lego-models.html` and `tools/lego-models/`; that repo is now archived and the
+website lives in `alonamit1729/affinemess-website`) on 2026-12-05,
 so re-rendered pictures no longer grow the website repo's history.
