@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lego models: renders · affine·mess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..500,0..100&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* am-kit v1 BEGIN */
+:root{
+  --paper:#F2EBD9; --paper-card:#FBF6E8; --paper-hover:#FFFAEC;
+  --ink:#1E1810; --ink-soft:#5C5142; --ink-faint:#8A7D66;
+  --accent:#B85820; --accent-deep:#8A3F12;
+  --grid:#D8CCAE; --line:#B8AB8A; --line-soft:#D4C9AC;
+  --serif:'Fraunces', Georgia, 'Times New Roman', serif;
+  --mono:'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+html, body { margin:0; height:100%; }
+body {
+  background:var(--paper); color:var(--ink);
+  font-family:var(--serif); font-weight:380; line-height:1.5;
+  font-variation-settings:"opsz" 14, "SOFT" 50;
+  -webkit-font-smoothing:antialiased;
+}
+*, *::before, *::after { box-sizing:border-box; }
+.am-app { height:100%; display:flex; flex-direction:column; overflow:hidden; }
+.am-bar {
+  display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; flex-shrink:0;
+  padding:10px 14px; background:var(--paper-card); border-bottom:1px solid var(--line);
+}
+.am-spacer { flex:1 1 auto; }
+.am-hint { font-size:14px; color:var(--ink-soft); line-height:1.3; }
+.am-hint b { font-weight:500; font-style:italic; color:var(--ink); }
+.am-label { font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); }
+.am-stage { position:relative; flex:1 1 auto; min-height:0; }
+.am-dots {
+  background-color:var(--paper-card);
+  background-image:radial-gradient(circle, var(--grid) 1px, transparent 1.4px);
+  background-size:32px 32px;
+}
+.am-home {
+  display:none; white-space:nowrap; text-decoration:none; color:var(--ink);
+  font-family:var(--serif); font-weight:500; font-size:17px;
+  font-variation-settings:"opsz" 144, "SOFT" 30;
+  padding-right:12px; border-right:1px solid var(--line-soft);
+}
+.am-home .sep { color:var(--accent); font-style:italic; font-weight:400; margin:0 .12em; }
+.am-home:hover { color:var(--accent-deep); }
+html.am-standalone .am-home { display:inline-block; }
+.am-btn {
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ink-soft); background:transparent; border:1px solid var(--line); border-radius:3px;
+  padding:8px 11px; cursor:pointer; white-space:nowrap; touch-action:manipulation;
+  transition:color .2s, border-color .2s, background .2s;
+}
+.am-btn:hover, .am-btn:focus-visible { color:var(--accent); border-color:var(--accent); background:var(--paper-hover); outline:none; }
+.am-btn:disabled { opacity:.4; cursor:default; color:var(--ink-soft); border-color:var(--line); background:transparent; }
+.am-btn[aria-pressed="true"], .am-btn.is-on { color:var(--paper-card); background:var(--ink); border-color:var(--ink); }
+.am-seg { display:inline-flex; border:1px solid var(--line); border-radius:3px; overflow:hidden; }
+.am-seg .am-btn { border:0; border-radius:0; border-right:1px solid var(--line); }
+.am-seg .am-btn:last-child { border-right:0; }
+.am-input { font-family:var(--mono); font-size:13px; color:var(--ink); background:var(--paper-card); border:1px solid var(--line); border-radius:3px; padding:7px 9px; }
+.am-input:focus { outline:none; border-color:var(--accent); }
+input[type=range] { accent-color:var(--accent); }
+.am-about {
+  position:absolute; top:0; right:0; bottom:0; z-index:20;
+  width:min(440px, 100%); overflow-y:auto;
+  background:var(--paper-card); border-left:1px solid var(--line);
+  box-shadow:-14px 0 30px -20px rgba(30,24,16,.45);
+  padding:20px 24px 28px;
+  transform:translateX(104%); visibility:hidden;
+  transition:transform .35s cubic-bezier(.16,1,.3,1), visibility 0s linear .35s;
+}
+.am-about.open { transform:none; visibility:visible; transition:transform .35s cubic-bezier(.16,1,.3,1); }
+.am-about h2 { font-family:var(--serif); font-style:italic; font-weight:400; font-size:26px; line-height:1.1; font-variation-settings:"opsz" 144, "SOFT" 80; letter-spacing:-.01em; margin:4px 0 14px; }
+.am-about h3 { font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); font-weight:400; margin:22px 0 8px; }
+.am-about p, .am-about li { font-size:15.5px; line-height:1.6; }
+.am-about p { margin:0 0 12px; }
+.am-about em { color:var(--accent-deep); }
+.am-about a { color:var(--accent-deep); }
+.am-about .am-close { float:right; margin:0 0 8px 12px; }
+@media (max-width:600px) {
+  .am-bar { padding:8px 10px; }
+  .am-hint { font-size:12.5px; flex:1 1 100%; order:5; }
+  .am-about { width:100%; border-left:0; padding:16px 18px 24px; }
+}
+/* am-kit v1 END */
+/* ---- this page: a zoomable render, background matched to the studio sweep ---- */
+a.am-btn { text-decoration:none; display:inline-block; }
+.view { position:absolute; inset:0; overflow:hidden; background:#DAD8D5; touch-action:none; cursor:grab; }
+.view.dragging { cursor:grabbing; }
+.view img { position:absolute; left:0; top:0; transform-origin:0 0; user-select:none; -webkit-user-drag:none; max-width:none; }
+.colours { display:inline-flex; align-items:center; gap:8px; }
+.colours select { font-size:11px; padding:6px 8px; cursor:pointer; letter-spacing:.02em; text-transform:none; }
+.zoom { font-family:var(--mono); font-size:11px; color:var(--ink-faint); min-width:44px; text-align:right; }
+.facts { width:100%; border-collapse:collapse; font-size:14.5px; }
+.facts td { padding:5px 0; border-bottom:1px solid var(--line-soft); }
+.facts td:last-child { text-align:right; font-family:var(--mono); font-size:12.5px; }
+</style></head>
+<body>
+<div class="am-app">
+  <header class="am-bar">
+    <a class="am-home" href="https://affinemess.com/#applets/lego-models" target="_top">affine<span class="sep">·</span>mess</a>
+    <a class="am-btn" href="./">Contents</a>
+    <div class="am-seg" role="group" aria-label="Model">
+      <button class="am-btn" id="b-mobius">Möbius strip</button>
+      <button class="am-btn" id="b-trefoil">Trefoil surface</button>
+      <button class="am-btn" id="b-boy">Boy's surface</button>
+      <button class="am-btn" id="b-antioloid">Anti-oloid</button>
+      <button class="am-btn" id="b-borromean">Borromean rings</button>
+      <button class="am-btn" id="b-penrose">Penrose stairs</button>
+    </div>
+    <label class="am-label colours">Colours <select class="am-input" id="scheme" aria-label="Colour scheme"></select></label>
+    <span class="am-spacer"></span>
+    <span class="zoom" id="zoom"></span>
+    <button class="am-btn" id="fit">Fit</button>
+    <button class="am-btn" id="one">1:1</button>
+    <button class="am-btn" data-am-about aria-expanded="false" aria-controls="am-about">About</button>
+  </header>
+  <div class="am-stage">
+    <div class="view" id="view"><img id="img" alt=""></div>
+    <aside class="am-about" id="am-about" aria-hidden="true">
+      <button class="am-btn am-close">Close</button>
+      <div id="about"></div>
+      <h3>Looking around</h3>
+      <p>Scroll or pinch to zoom, drag to move, double-click to switch between the whole picture and full size. At full size every stud is visible.</p>
+      <h3>How it was made</h3>
+      <p>Every brick is a real brick of the buildable model: the same brick list drives the 3D view and the instructions. Rendered in Blender (Cycles) from that list, with rounded stud edges and a glossy ABS-like material.</p>
+    </aside>
+  </div>
+</div>
+<script>
+/* am-kit v1 BEGIN */
+(function () {
+  try { if (window.top === window) document.documentElement.classList.add('am-standalone'); }
+  catch (_) { /* cross-origin parent: we are framed */ }
+  var btn = document.querySelector('[data-am-about]');
+  var pane = document.getElementById('am-about');
+  if (!btn || !pane) return;
+  function set(open) {
+    pane.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    pane.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  btn.addEventListener('click', function () { set(!pane.classList.contains('open')); });
+  var close = pane.querySelector('.am-close');
+  if (close) close.addEventListener('click', function () { set(false); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  if (location.hash === '#about') set(true);
+})();
+/* am-kit v1 END */
+</script>
+<script src="schemes.js"></script>
+<script>
+// bricks per role (0 side A, 1 side B, 2 rim, 3 pillar) as [2x4, 2x2]
+// or, for a model with more brick sizes, { size: [count per role] }
+const COUNTS = { mobius: {"2×4": [1310, 0, 0, 136], "2×3": [1211, 0, 0, 0], "2×2": [333, 0, 0, 0], "1×4": [553, 0, 0, 0], "1×3": [910, 0, 0, 0], "1×2": [470, 0, 0, 0], "1×1": [36, 0, 0, 0]}, trefoil: {"2×4": [319, 454, 249, 68], "2×3": [392, 0, 296, 0], "2×2": [104, 240, 105, 0], "1×4": [186, 251, 171, 0], "1×3": [237, 394, 288, 0], "1×2": [186, 381, 218, 0], "1×1": [13, 17, 42, 0]},
+                 boy: {"2×4": [1154, 0, 52, 0, 313], "2×3": [0, 0, 95, 0, 221], "2×2": [244, 0, 26, 0, 49], "1×4": [474, 0, 39, 0, 53], "1×3": [679, 0, 80, 0, 92], "1×2": [506, 0, 68, 0, 62], "1×1": [47, 0, 11, 0, 3]},
+                 antioloid: {"2×4": [270, 440, 102, 328, 0, 137], "2×3": [396, 0, 125, 0, 0, 93], "2×2": [78, 163, 49, 0, 0, 36], "1×4": [118, 188, 65, 0, 0, 64], "1×3": [182, 220, 97, 0, 0, 81], "1×2": [86, 307, 65, 0, 0, 75], "1×1": [11, 19, 6, 0, 0, 17]},
+                 borromean: {"2×4": [313, 444, 92, 0, 0, 74, 89], "2×3": [273, 0, 99, 0, 0, 85, 106], "2×2": [67, 144, 43, 0, 0, 34, 21], "1×4": [81, 187, 53, 0, 0, 71, 43], "1×3": [146, 257, 91, 0, 0, 104, 103], "1×2": [115, 197, 69, 0, 0, 111, 69], "1×1": [25, 11, 19, 0, 0, 31, 12]},
+                 penrose: {"2×4": [601, 0, 128, 0, 2, 8, 8, 8, 3, 8, 8, 8, 9], "2×3": [351, 0, 2, 9, 0, 2, 2, 1, 9, 2, 2, 2, 3], "2×2": [28, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0], "1×4": [31, 23, 49, 27, 3, 3, 2, 4, 0, 2, 2, 5, 0], "1×3": [78, 8, 8, 62, 0, 2, 0, 0, 0, 0, 0, 0, 0], "1×2": [16, 5, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0], "1×1": [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]} };
+function partsRows(name, sc) {
+  if (!Array.isArray(COUNTS[name]))   // one row per colour and size
+    return LEGO_SCHEMES.distinct(sc).map(c => Object.entries(COUNTS[name]).map(([z, per]) => {
+      const n = c.roles.reduce((a, r) => a + (per[r] || 0), 0);
+      return n ? `<tr><td>${c.name[0].toUpperCase() + c.name.slice(1)} ${z}</td><td>${n.toLocaleString("en-US")}</td></tr>` : "";
+    }).join("")).join("");
+  return LEGO_SCHEMES.distinct(sc).map(c => {
+    const n4 = c.counts ? c.counts[0] : c.roles.reduce((a, r) => a + COUNTS[name][r][0], 0);
+    const n2 = c.counts ? c.counts[1] : c.roles.reduce((a, r) => a + COUNTS[name][r][1], 0);
+    return `<tr><td>${c.name[0].toUpperCase() + c.name.slice(1)} 2×4 / 2×2</td><td>${n4.toLocaleString("en-US")} / ${n2}</td></tr>`;
+  }).join("");
+}
+const MODELS = {
+  mobius: { w: 3200, h: 2560, alt: sc => `Photo-real render of the brick Möbius strip in ${LEGO_SCHEMES.distinct(sc).map(c => c.name).join(", ")}`,
+    html: `<h2>A Möbius strip in bricks</h2>
+      <p>A band with a half twist: one side, one edge. Tilted 65° so that no part of the band is flatter than about 51°, which lets it go up layer by layer like a curved wall. It is drawn at one-stud resolution, and the bricks of each layer straddle the joints of the layer below, as in a brick wall.</p>
+      <table class="facts"><tr><td>Bricks</td><td>4,959</td></tr>__PARTS__
+      <tr><td>Size</td><td>78 × 40 × 82 cm</td></tr><tr><td>Layers</td><td>85</td></tr><tr><td>Weight</td><td>≈ 7.6 kg</td></tr></table>` },
+  trefoil: { w: 1470, h: 1838, alt: sc => `Photo-real render of the trefoil Seifert surface in ${LEGO_SCHEMES.distinct(sc).map(c => c.name).join(", ")} bricks`,
+    html: `<h2>A Seifert surface for the trefoil</h2>
+      <p>One page of the Milnor fibration of <em>z² + w³</em>: a punctured torus whose single edge is the trefoil knot. It is orientable, so its two sides get two colours, __C0__ and __C1__; the __C2__ bricks trace the knot. It is drawn at one-stud resolution, as a band four studs thick, and the bricks of each layer straddle the joints of the layer below.</p>
+      <table class="facts"><tr><td>Bricks</td><td>4,611</td></tr>__PARTS__
+      <tr><td>Size</td><td>46 × 58 × 57 cm</td></tr><tr><td>Layers</td><td>59</td></tr><tr><td>Weight</td><td>≈ 6.8 kg</td></tr></table>` },
+  antioloid: { w: 2767, h: 2214, alt: sc => `Photo-real render of the anti-oloid in ${LEGO_SCHEMES.distinct(sc).map(c => c.name).join(", ")} bricks`,
+    html: `<h2>Anti-oloid</h2>
+      <p>The oloid's two circles, equal and in perpendicular planes with each through the other's centre, joined by a band of straight segments. The circles are linked once, so the band is an annulus with a full twist: a Hopf band. Its sides are __C0__ and __C1__; the upright circle is __C2__ and the level one __C5__. It is drawn at one-stud resolution, as a band four studs thick, and the bricks of each layer straddle the joints of the layer below; grey pillars hold the level circle up while the band above it is built.</p>
+      <table class="facts"><tr><td>Bricks</td><td>3,818</td></tr>__PARTS__
+      <tr><td>Size</td><td>66 × 45 × 45 cm</td></tr><tr><td>Layers</td><td>47</td></tr><tr><td>Weight</td><td>≈ 6.1 kg</td></tr></table>` },
+  borromean: { w: 2662, h: 2129, alt: sc => `Photo-real render of a Seifert surface for the Borromean rings in ${LEGO_SCHEMES.distinct(sc).map(c => c.name).join(", ")} bricks`,
+    html: `<h2>The Borromean rings</h2>
+      <p>Three rings, no two of them linked, that still can't be pulled apart. The surface is a single piece whose edge is all three rings at once: a Seifert surface for the link. It is a torus with three holes (genus one), the least any Seifert surface for these rings can have. It has two sides, __C0__ and __C1__, and the rings are __C2__, __C5__ and __C6__. It is drawn at one-stud resolution, as a band four studs thick, and the bricks of each layer straddle the joints of the layer below.</p>
+      <table class="facts"><tr><td>Bricks</td><td>3,679</td></tr>__PARTS__
+      <tr><td>Size</td><td>45 × 47 × 40 cm</td></tr><tr><td>Layers</td><td>41</td></tr><tr><td>Weight</td><td>≈ 5.6 kg</td></tr></table>` },
+  penrose: { w: 2338, h: 1870, alt: sc => `Photo-real render of a brick building with an endless staircase on its roof, in ${LEGO_SCHEMES.distinct(sc).map(c => c.name).join(", ")} bricks`,
+    html: `<h2>Penrose stairs</h2>
+      <p>A staircase that climbs forever: walk around the roof, always going up, and you come back to where you started. Lionel and Roger Penrose drew it in 1958. The model is really an open spiral of 24 steps that rises 24 layers; the long flights come towards you as they climb, so from this one direction the top step lands exactly on the bottom one, and the tall front corner hides the jump. The picture is taken from that spot, 2.5 m away, the way a phone zoomed in from across a room would see it. The building is __C0__, with a __C2__ plinth and string course, __C3__ windows and a __C4__ door.</p>
+      <p>To see it with your own eyes, stand off the front corner, look along its diagonal from about 40° above the table, and close one eye: with both eyes open, depth gives the trick away.</p>
+      <table class="facts"><tr><td>Bricks</td><td>1,547</td></tr>__PARTS__
+      <tr><td>Baseplate</td><td>1 (48 × 48, light bluish grey)</td></tr>
+      <tr><td>Size</td><td>37 × 37 × 26 cm</td></tr><tr><td>Layers</td><td>27</td></tr><tr><td>Weight</td><td>≈ 2.9 kg</td></tr></table>` },
+  boy: { w: 2225, h: 1780, alt: sc => `Photo-real render of an open Boy's surface in ${LEGO_SCHEMES.distinct(sc).map(c => c.name).join(", ")} bricks`,
+    html: `<h2>Boy's surface, opened</h2>
+      <p>The real projective plane immersed in space (Bryant–Kusner), with a disc cut out of the top: what's left is a Möbius band. Its edge is the __C2__ rim; the __C4__ bricks trace the double curve, whose three loops meet at the triple point. One side, so one colour: __C0__. It is drawn at one-stud resolution, as a band four studs thick, and the bricks of each layer straddle the joints of the layer below.</p>
+      <table class="facts"><tr><td>Bricks</td><td>4,268</td></tr>__PARTS__
+      <tr><td>Size</td><td>39 × 39 × 24 cm</td></tr><tr><td>Layers</td><td>25</td></tr><tr><td>Weight</td><td>≈ 6.7 kg</td></tr></table>` },
+};
+const view = document.getElementById("view"), img = document.getElementById("img"), zoomOut = document.getElementById("zoom");
+let cur, s = 1, tx = 0, ty = 0, fitScale = 1;
+function apply() { img.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`; zoomOut.textContent = Math.round(s * 100) + "%"; }
+function clamp() {
+  const W = view.clientWidth, H = view.clientHeight, iw = cur.w * s, ih = cur.h * s;
+  tx = iw <= W ? (W - iw) / 2 : Math.min(0, Math.max(W - iw, tx));
+  ty = ih <= H ? (H - ih) / 2 : Math.min(0, Math.max(H - ih, ty));
+}
+function fit() { const W = view.clientWidth, H = view.clientHeight; fitScale = Math.min(W / cur.w, H / cur.h); s = fitScale; clamp(); apply(); }
+function zoomAt(f, cx, cy) {
+  const ns = Math.min(1.5, Math.max(fitScale * 0.9, s * f)); const k = ns / s;
+  tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; s = ns; clamp(); apply();
+}
+let curName, schemeId = new URLSearchParams(location.search).get("scheme");
+function load(name, id = schemeId) {
+  cur = MODELS[name]; curName = name;
+  const sc = LEGO_SCHEMES.get(name, id); schemeId = sc.id;
+  img.src = `img/render-${name}${LEGO_SCHEMES.suffix(sc)}.webp`; img.alt = cur.alt(sc); img.width = cur.w; img.height = cur.h;
+  document.getElementById("about").innerHTML = cur.html.replace("__PARTS__", partsRows(name, sc))
+    .replace(/__C(\d)__/g, (_, r) => sc.colors[+r][1]).replace("</h2>", "</h2>" + (sc.note ? `<p><em>${sc.note}</em></p>` : ""));
+  document.getElementById("scheme").parentElement.hidden = LEGO_SCHEMES.MODELS[name].length < 2;
+  document.getElementById("scheme").innerHTML = LEGO_SCHEMES.MODELS[name].map(s => `<option value="${s.id}"${s.id === sc.id ? " selected" : ""}>${s.name}</option>`).join("");
+  Object.keys(MODELS).forEach(m => document.getElementById("b-" + m).setAttribute("aria-pressed", name === m));
+  history.replaceState(null, "", LEGO_SCHEMES.url(sc, location.hash === "#about" ? "#about" : "#" + name));
+  fit();
+}
+view.addEventListener("wheel", e => { e.preventDefault(); const r = view.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+const pts = new Map(); let last = null;
+view.addEventListener("pointerdown", e => { view.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); view.classList.add("dragging"); });
+view.addEventListener("pointermove", e => {
+  if (!pts.has(e.pointerId)) return;
+  const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 1) { tx += e.clientX - prev[0]; ty += e.clientY - prev[1]; clamp(); apply(); }
+  else if (pts.size === 2) {
+    const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = view.getBoundingClientRect();
+    if (last) zoomAt(d / last, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
+    last = d;
+  }
+});
+function up(e) { pts.delete(e.pointerId); if (pts.size < 2) last = null; if (!pts.size) view.classList.remove("dragging"); }
+view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
+view.addEventListener("dblclick", e => { const r = view.getBoundingClientRect(); if (s < 0.99) zoomAt(1 / s, e.clientX - r.left, e.clientY - r.top); else fit(); });
+document.getElementById("fit").onclick = fit;
+document.getElementById("one").onclick = () => zoomAt(1 / s, view.clientWidth / 2, view.clientHeight / 2);
+document.getElementById("b-mobius").onclick = () => load("mobius");
+document.getElementById("b-trefoil").onclick = () => load("trefoil");
+document.getElementById("b-boy").onclick = () => load("boy");
+document.getElementById("b-antioloid").onclick = () => load("antioloid");
+document.getElementById("b-borromean").onclick = () => load("borromean");
+document.getElementById("b-penrose").onclick = () => load("penrose");
+document.getElementById("scheme").onchange = e => { const keep = [s, tx, ty]; load(curName, e.target.value); [s, tx, ty] = keep; clamp(); apply(); };
+new ResizeObserver(() => cur && fit()).observe(view);
+load(MODELS[location.hash.slice(1)] ? location.hash.slice(1) : "trefoil");
+</script>
+</body></html>
