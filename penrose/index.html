@@ -412,7 +412,11 @@ function hashOf(pg) {
     : pg.kind === "attach" ? `#step-${pg.s + 1}-lower-${pg.pc.name}` : `#step-${pg.s + 1}-sub-${pg.pc.name}-${pg.li + 1}`;
 }
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
-function ringBox(list) { const [x0, y0, x1, y1] = bbox(list, 0); return `columns ${x0 + 1}–${x1}, rows ${y0 + 1}–${y1}`; }
+function ringBox(list) {   // exact columns and rows (bbox() rounds outward to even studs, for framing maps)
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  list.forEach(b => { const r = rect(b); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); });
+  return `columns ${x0 + 1}–${x1}, rows ${y0 + 1}–${y1}`;
+}
 function show(i) {
   i = Math.max(-1, Math.min(pages.length - 1, i)); page = i;
   $("range").value = i + 1;
