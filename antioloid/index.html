@@ -161,6 +161,9 @@ html.fullview .am-home, html.fullview header .am-link, html.fullview header .col
 .layerdone { margin-left: auto; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; }
 .layerdone .done { color: #B85820; font-weight: 600; }
 .layerdone button { font-size: 10px; padding: 4px 8px; }
+
+.bom .spare { display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 400; color: var(--muted); letter-spacing: .02em; }
+.ordering { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
 </style>
 </head>
 <body>
@@ -200,6 +203,7 @@ html.fullview .am-home, html.fullview header .am-link, html.fullview header .col
       <table class="bom" id="bom">
         <tr><td>48×48 baseplate (recommended, not part of the model)</td><td>2</td></tr>
       </table>
+      <p class="ordering"><b>Ordering the bricks.</b> Order a few spares: the smaller number on each line adds about 5% (at least 2), since a brick or two always goes missing. Ask for the rare small sizes, such as the 1×1s, to come in a bag of their own, or set them aside when the order arrives: mixed in with the 1×2s and 2×3s they are hard to find, and almost any brick seen end-on looks like a 1×1. Shops may cap the number of pieces per order (LEGO's own shop did, at 999), so a model this size can take several orders. Sorting the bricks by size before you start makes every step quicker.</p>
       <div class="facts">
         <div class="fact"><b>66 × 45 cm</b><span>footprint</span></div>
         <div class="fact"><b>45 cm</b><span>height</span></div>
@@ -218,7 +222,7 @@ html.fullview .am-home, html.fullview header .am-link, html.fullview header .col
         <li data-style="highlight">Each step builds one layer. New bricks are <span class="sw" style="background:var(--new-top);vertical-align:-1px"></span> <b>yellow</b>: they go on top of what's there. Bricks in their own colours are already in place.</li>
         <li><b>Sub-builds.</b> Some pieces stick out over empty space as the model goes up. Rather than building them in the air, you build each one on its own on the table (its pages say "sub-build"), then lower it onto the model in the step that uses it. On the map, a <span style="color:#7a3fc0;font-weight:600">purple</span> marks a sub-build being lowered into place, in the picture and on the map.</li>
         <li><b>Pillars.</b> Each grey pillar is a stack of crossed pairs of bricks, built on its own and stood on the baseplates (on the <b>black ring</b>) when the band reaches it.</li>
-        <li>Faint outlines on the map show the neighbouring layer, for lining things up. Tap a brick on the map once you've placed it: it fades and gets a check mark, and the line under the map counts how many are done, so you can find your place after looking away. The marks stay on this device. When every brick of a layer is marked, or you press <b>Mark layer done</b> (it marks them all, sub-builds included), the layer counts as done: the strip under the step slider fills in, and <b>Resume</b> takes you to the first step not yet done.</li>
+        <li>Faint outlines on the map show the neighbouring layer, for lining things up. Tap a brick on the map once you've placed it: it takes the colour of the bricks already in place and gets a check mark, and the line under the map counts how many are done, so you can find your place after looking away. The marks stay on this device. When every brick of a layer is marked, or you press <b>Mark layer done</b> (it marks them all, sub-builds included), the layer counts as done: the strip under the step slider fills in, and <b>Resume</b> takes you to the first step not yet done.</li>
       </ul>
       <p style="margin-top:14px"><button class="primary" id="begin-btn">Start with step 1 ▶</button></p>
     </div>
@@ -631,7 +635,7 @@ function setScheme(id) {
   $("bom").innerHTML = LS.distinct(SC).map(cl => {
     const sw = `<span class="sw" style="background:${cl.hex};border:1px solid ${LS.edge(cl.hex)}"></span>`;
     return SIZES.map(z => { const n = bricks.filter(b => bhex(b) === cl.hex && b.size === z).length;
-      return n ? `<tr><td>${sw}&nbsp; ${z} brick, ${cl.name}</td><td>${n.toLocaleString("en-US")}</td></tr>` : ""; }).join("");
+      return n ? `<tr><td>${sw}&nbsp; ${z} brick, ${cl.name}</td><td>${n.toLocaleString("en-US")}<span class="spare">order ${(n + Math.max(2, Math.ceil(n * 0.05))).toLocaleString("en-US")}</span></td></tr>` : ""; }).join("");
   }).join("") + base;
 }
 $("scheme").onchange = e => { setScheme(e.target.value); history.replaceState(null, "", LS.url(SC)); show(page); };
