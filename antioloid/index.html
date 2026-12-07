@@ -153,6 +153,14 @@ html.fullview .am-home, html.fullview header .am-link, html.fullview header .col
 }
 
 #info button { font-size:10px; padding:2px 7px; margin-left:4px; vertical-align:1px; }
+
+.slider .track { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.slider .track input { width: 100%; margin: 0; }
+#prog { height: 5px; border-radius: 3px; margin: 0 7px; }
+#resume { font-size: 10px; padding: 4px 8px; }
+.layerdone { margin-left: auto; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; }
+.layerdone .done { color: #B85820; font-weight: 600; }
+.layerdone button { font-size: 10px; padding: 4px 8px; }
 </style>
 </head>
 <body>
@@ -173,8 +181,9 @@ html.fullview .am-home, html.fullview header .am-link, html.fullview header .col
 </header>
 <div class="slider">
   <label for="range" class="sub" style="color:var(--muted);font-size:13px">Step</label>
-  <input id="range" type="range" min="0" max="1" value="0">
+  <div class="track"><input id="range" type="range" min="0" max="1" value="0"><div id="prog" aria-hidden="true"></div></div>
   <span class="pct" id="pct"></span>
+  <button id="resume" type="button" hidden title="Go to the first step not yet done">Resume ▶</button>
 </div>
 
 <main>
@@ -209,7 +218,7 @@ html.fullview .am-home, html.fullview header .am-link, html.fullview header .col
         <li data-style="highlight">Each step builds one layer. New bricks are <span class="sw" style="background:var(--new-top);vertical-align:-1px"></span> <b>yellow</b>: they go on top of what's there. Bricks in their own colours are already in place.</li>
         <li><b>Sub-builds.</b> Some pieces stick out over empty space as the model goes up. Rather than building them in the air, you build each one on its own on the table (its pages say "sub-build"), then lower it onto the model in the step that uses it. On the map, a <span style="color:#7a3fc0;font-weight:600">purple</span> marks a sub-build being lowered into place, in the picture and on the map.</li>
         <li><b>Pillars.</b> Each grey pillar is a stack of crossed pairs of bricks, built on its own and stood on the baseplates (on the <b>black ring</b>) when the band reaches it.</li>
-        <li>Faint outlines on the map show the neighbouring layer, for lining things up. Tap a brick on the map once you've placed it: it fades and gets a check mark, and the line under the map counts how many are done, so you can find your place after looking away. The marks stay on this device.</li>
+        <li>Faint outlines on the map show the neighbouring layer, for lining things up. Tap a brick on the map once you've placed it: it fades and gets a check mark, and the line under the map counts how many are done, so you can find your place after looking away. The marks stay on this device. When every brick of a layer is marked, or you press <b>Mark layer done</b> (it marks them all, sub-builds included), the layer counts as done: the strip under the step slider fills in, and <b>Resume</b> takes you to the first step not yet done.</li>
       </ul>
       <p style="margin-top:14px"><button class="primary" id="begin-btn">Start with step 1 ▶</button></p>
     </div>
@@ -219,6 +228,7 @@ html.fullview .am-home, html.fullview header .am-link, html.fullview header .col
     <div class="panel stephead">
       <div class="stepnum" id="stepnum">1<small>/ 85</small></div>
       <div class="parts" id="parts"></div>
+      <div class="layerdone" id="layerdone"></div>
     </div>
     <div class="views">
       <div class="panel view">
@@ -430,6 +440,7 @@ function ringBox(list) {   // exact columns and rows (bbox() rounds outward to e
 function show(i) {
   i = Math.max(-1, Math.min(pages.length - 1, i)); page = i;
   $("range").value = i + 1;
+  progressUI();
   $("prev").disabled = i < 0; $("next").disabled = i >= pages.length - 1;
   $("introView").classList.toggle("hidden", i >= 0);
   $("stepView").classList.toggle("hidden", i < 0);
@@ -443,6 +454,7 @@ function show(i) {
   const sub = pg.kind === "pillar" ? `pillar ${pg.pl.name}` : pg.kind === "piece" ? `sub-build ${pg.pc.name} · layer ${pg.li + 1} of ${pg.pc.layers.length}`
     : pg.kind === "stand" ? `stand pillar ${pg.pl.name}` : pg.kind === "attach" ? `lower sub-build ${pg.pc.name}` : pages.some(q => q.s === s && (q.kind === "stand" || q.kind === "attach")) ? `layer ${s + 1}` : "";
   $("stepnum").innerHTML = `${s + 1}<small>/ ${N}${sub ? ` · ${sub}` : ""}</small>`;
+  layerUI(pg);
   const chip = (c, z, k) => k ? `<div class="part" title="${z} brick">${brickIcon(c, z)}<span class="pz">${z}</span>× ${k}</div>` : "";
   $("parts").innerHTML = LS.distinct(SC).map(cl => SIZES.map(z => chip(cl.hex, z, cntOf(cl, z))).join("")).join("");
   const nn = String(s + 1).padStart(2, "0"), dir = `steps${LS.suffix(SC)}`;
@@ -543,6 +555,38 @@ $("mapwrap").addEventListener("click", e => {
   placedSave(pg);
   const z = $("mapwrap").scrollLeft; show(page); $("mapwrap").scrollLeft = z;
 });
+// layers done: a layer is done when every brick of all its pages (the layer itself, its sub-builds and pillars) is
+// marked placed. The strip under the step slider shows done steps (and, paler, partly done ones), "Resume" jumps to
+// the first unfinished step, and the button by the parts list marks or unmarks a whole layer at once.
+const setOf = p => new Set(placedAll[hashOf(p)] || []);
+const pageDone = p => p.items.length > 0 && p.items.every(b => setOf(p).has(b.n));
+const layerPages = s => pages.filter(p => p.s === s && p.items.length);
+const layerDone = s => { const L = layerPages(s); return L.length > 0 && L.every(pageDone); };
+function markLayer(s, on) {
+  layerPages(s).forEach(p => { if (on) placedAll[hashOf(p)] = p.items.map(b => b.n); else delete placedAll[hashOf(p)]; });
+  try { localStorage.setItem(PLACED_KEY, JSON.stringify(placedAll)); } catch (_) {}
+  show(page);
+}
+function progressUI() {
+  const N = pages.length, st = pages.map(p => p.items.length ? (pageDone(p) ? 2 : setOf(p).size ? 1 : 0) : (layerDone(p.s) ? 2 : 0));
+  const col = ["transparent", "rgba(184,88,32,.38)", "#B85820"], seg = [];
+  // page i sits at slider value i + 1 of N: its piece of the strip is centred there
+  let i = 0;
+  while (i < N) { let j = i; while (j + 1 < N && st[j + 1] === st[i]) j++;
+    const a = Math.max(0, (i + 0.5) / N * 100), b = Math.min(100, (j + 1.5) / N * 100);
+    seg.push(`${col[st[i]]} ${a.toFixed(3)}%`, `${col[st[i]]} ${b.toFixed(3)}%`); i = j + 1; }
+  $("prog").style.background = `linear-gradient(to right, ${seg.join(", ")}), var(--line)`;
+  const any = st.some(v => v), next = pages.findIndex((p, k) => p.items.length && st[k] !== 2);
+  $("resume").hidden = !any || next < 0 || next === page;
+  $("resume").onclick = () => show(next);
+}
+function layerUI(pg) {
+  const el = $("layerdone"), s = pg.s;
+  if (!layerPages(s).length) { el.innerHTML = ""; return; }
+  el.innerHTML = layerDone(s) ? `<span class="done">✓ Layer ${s + 1} done</span><button type="button">undo</button>`
+    : `<button type="button">Mark layer ${s + 1} done</button>`;
+  el.querySelector("button").onclick = () => markLayer(s, !layerDone(s));
+}
 $("prev").onclick = () => show(page - 1);
 $("next").onclick = () => show(page + 1);
 $("begin-btn").onclick = () => show(0);
