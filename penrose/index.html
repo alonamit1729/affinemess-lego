@@ -284,7 +284,7 @@ PLAN.steps.forEach(st => {
   const pls = PLAN.pillars.filter(p => p.place === st.step);
   pls.forEach(p => pages.push({ kind: "pillar", pl: p, s: st.step, items: p.layers.flat().map(B_) }));
   st.pieces.forEach(pc => piecePages(pc, st.step, null));
-  pls.forEach(p => pages.push({ kind: "stand", pl: p, s: st.step, layer: 0, items: [] }));
+  pls.forEach(p => pages.push({ kind: "stand", pl: p, s: st.step, layer: Math.max(0, st.step - 1) /* map: the top layer so far, where the pillar meets the strip */, items: [] }));
   st.pieces.forEach(pc => pages.push({ kind: "attach", pc, s: st.step, layer: st.step, items: [] }));
   pages.push({ kind: "main", s: st.step, layer: st.step, items: st.singles.map(B_) });
 });
@@ -468,7 +468,7 @@ function show(i) {
   $("shottitle").textContent = pg.kind === "main" ? "Model after this step" : pg.kind === "pillar" ? `Pillar ${pg.pl.name}, ready to stand` : pg.kind === "stand" ? `Pillar ${pg.pl.name} in place`
     : pg.kind === "attach" ? `Sub-build ${pg.pc.name}, just above its place (close-up)` : `Sub-build ${pg.pc.name} so far`;
   $("maptitle").textContent = pg.kind === "main" ? `Layer ${pg.layer + 1} from above` : pg.kind === "pillar" ? `Pillar ${pg.pl.name}, layer by layer`
-    : pg.kind === "stand" ? `Layer 1 from above: where pillar ${pg.pl.name} stands` : pg.kind === "attach" ? `Layer ${pg.layer + 1} from above: where sub-build ${pg.pc.name} lands`
+    : pg.kind === "stand" ? `Layer ${pg.layer + 1} from above: where the top of pillar ${pg.pl.name} goes` : pg.kind === "attach" ? `Layer ${pg.layer + 1} from above: where sub-build ${pg.pc.name} lands`
     : `Sub-build ${pg.pc.name}: its layer ${pg.li + 1} from above`;
   placedLoad(pg);
   $("mapwrap").innerHTML = pg.kind === "pillar" ? pillarHTML(pg.pl) : mapSVG(pg);
@@ -509,7 +509,7 @@ function show(i) {
     pg.attach.forEach(sb => t += `<p>Then take sub-build ${sb.name} and lower it onto this piece, so its bricks land on the purple-ringed places.</p>`);
     if (last) t += `<p>Sub-build ${pc.name} is done. Put it aside until ${when}.</p>`;
   } else if (pg.kind === "stand") {
-    t = `<h3>Stand pillar ${pg.pl.name}</h3><p>Put pillar ${pg.pl.name} on the baseplates, on the black-ringed place (${ringBox(pg.pl.layers[0].map(B_))}).</p>` +
+    t = `<h3>Stand pillar ${pg.pl.name}</h3><p>Put pillar ${pg.pl.name} on the baseplates, on the black-ringed place (${ringBox(pg.pl.layers[0].map(B_))}). The map shows the top layer built so far: the top of the pillar comes level with it, beside the bricks already there.</p>` +
         `<p>From this step on, the building rests on it. If a brick that sits on the pillar doesn't line up, nudge the pillar on the baseplates.</p>`;
   } else if (pg.kind === "attach") {
     const top = pieceBricks(pg.pc).map(B_).filter(b => b.k === pg.layer);
