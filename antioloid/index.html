@@ -151,6 +151,8 @@ html.fullview .am-home, html.fullview header .am-link, html.fullview header .col
   html.fullview .mapwrap { flex:1 1 0; min-height:0; overflow:auto; }
   html.fullview .mapwrap:not(.zoom) > svg { width:100%; height:100%; }
 }
+
+#info button { font-size:10px; padding:2px 7px; margin-left:4px; vertical-align:1px; }
 </style>
 </head>
 <body>
@@ -207,7 +209,7 @@ html.fullview .am-home, html.fullview header .am-link, html.fullview header .col
         <li data-style="highlight">Each step builds one layer. New bricks are <span class="sw" style="background:var(--new-top);vertical-align:-1px"></span> <b>yellow</b>: they go on top of what's there. Bricks in their own colours are already in place.</li>
         <li><b>Sub-builds.</b> Some pieces stick out over empty space as the model goes up. Rather than building them in the air, you build each one on its own on the table (its pages say "sub-build"), then lower it onto the model in the step that uses it. On the map, a <span style="color:#7a3fc0;font-weight:600">purple</span> marks a sub-build being lowered into place, in the picture and on the map.</li>
         <li><b>Pillars.</b> Each grey pillar is a stack of crossed pairs of bricks, built on its own and stood on the baseplates (on the <b>black ring</b>) when the band reaches it.</li>
-        <li>Faint outlines on the map show the neighbouring layer, for lining things up. Tap any brick to see its exact columns and rows.</li>
+        <li>Faint outlines on the map show the neighbouring layer, for lining things up. Tap a brick on the map once you've placed it: it fades and gets a check mark, and the line under the map counts how many are done, so you can find your place after looking away. The marks stay on this device.</li>
       </ul>
       <p style="margin-top:14px"><button class="primary" id="begin-btn">Start with step 1 ▶</button></p>
     </div>
@@ -231,7 +233,7 @@ html.fullview .am-home, html.fullview header .am-link, html.fullview header .col
         <h2><span id="maptitle">Layer map</span><button id="zoom" aria-pressed="false">Zoom</button></h2>
         <div class="mapwrap" id="mapwrap"></div>
         <div class="front">▼ Front: the side the model photo is taken from</div>
-        <div class="info" id="info">Tap a brick for its position.</div>
+        <div class="info" id="info"></div>
         <div class="legend" id="legend"></div>
       </div>
     </div>
@@ -311,6 +313,11 @@ function brickSVG(b, kind, ring) {
   let s = `<g data-idx="${idx}" style="cursor:pointer">`;
   if (ring) s += `<rect x="${r.x - 0.35}" y="${r.y - 0.35}" width="${r.w + 0.7}" height="${r.h + 0.7}" rx="0.6" fill="none" stroke="${ring}" stroke-width="0.45"/>`;
   s += `<rect x="${r.x + 0.06}" y="${r.y + 0.06}" width="${r.w - 0.12}" height="${r.h - 0.12}" rx="0.25" fill="${fill}" stroke="${stroke}" stroke-width="${st.dash ? 0.16 : 0.14}" ${st.dash ? 'stroke-dasharray="0.5 0.35"' : ""}/>`;
+  if (kind === "top" && PLACED.has(b.n)) {   // marked as placed: drawn like the bricks already in place, with a check mark
+    const [pf, ps] = STYLE.old.col(bhex(b)), cx = r.x + r.w / 2, cy = r.y + r.h / 2, q = Math.min(r.w, r.h) * 0.32;
+    return s + `<rect x="${r.x + 0.06}" y="${r.y + 0.06}" width="${r.w - 0.12}" height="${r.h - 0.12}" rx="0.25" fill="${pf}" stroke="${ps}" stroke-width="0.14"/>` +
+      `<path d="M${cx - q} ${cy}L${cx - q * 0.25} ${cy + q * 0.75}L${cx + q} ${cy - q * 0.75}" fill="none" stroke="${LS.light(pf) ? "#1e1810" : "#ffffff"}" stroke-width="${Math.max(0.2, q * 0.3)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  }
   if (st.studs) for (let a = 0; a < r.w; a++) for (let c = 0; c < r.h; c++)
     s += `<circle cx="${r.x + a + 0.5}" cy="${r.y + c + 0.5}" r="0.3" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="0.07"/>`;
   return s + "</g>";
@@ -454,9 +461,10 @@ function show(i) {
   $("maptitle").textContent = pg.kind === "main" ? `Layer ${pg.layer + 1} from above` : pg.kind === "pillar" ? `Pillar ${pg.pl.name}, layer by layer`
     : pg.kind === "stand" ? `Layer 1 from above: where pillar ${pg.pl.name} stands` : pg.kind === "attach" ? `Layer ${pg.layer + 1} from above: where sub-build ${pg.pc.name} lands`
     : `Sub-build ${pg.pc.name}: its layer ${pg.li + 1} from above`;
+  placedLoad(pg);
   $("mapwrap").innerHTML = pg.kind === "pillar" ? pillarHTML(pg.pl) : mapSVG(pg);
   $("mapwrap").classList.toggle("pillar", pg.kind === "pillar"); $("zoom").hidden = pg.kind === "pillar";
-  $("info").textContent = pg.kind === "pillar" ? "" : "Tap a brick for its position.";
+  if (pg.kind === "pillar") $("info").textContent = ""; else placedInfo(pg);
   const main = LS.distinct(SC)[0].hex, sw = (bg, bd) => `<span class="sw" style="background:${bg};border:${bd}"></span>`;
   const newSw = trueStyle() ? sw(main, `1px solid ${LS.edge(main)}`) : sw("var(--new-top)", "1px solid #5c4a00");
   let lg = "";
@@ -508,12 +516,32 @@ function show(i) {
   if (i === pages.length - 1) t += `<p><b>Done.</b> The ${SC.colors[2][1]} circle and the ${SC.colors[5][1]} one each pass through the other once: they are linked, like two links of a chain. The band between them has two sides, ${SC.colors[0][1]} and ${SC.colors[1][1]}, and turns once completely as it goes around.</p>`;
   $("todo").innerHTML = t;
 }
+// tap-to-mark (top view): tap a new brick once it's on the model; it fades and gets a check mark, the line under the
+// map counts how many of the step's new bricks are placed, and the marks are kept on this device, per step
+const PLACED_KEY = "lego-placed:" + location.pathname;
+let placedAll = {}; try { placedAll = JSON.parse(localStorage.getItem(PLACED_KEY) || "{}"); } catch (_) {}
+let PLACED = new Set();
+function placedLoad(pg) { PLACED = new Set(placedAll[hashOf(pg)] || []); }
+function placedSave(pg) {
+  if (PLACED.size) placedAll[hashOf(pg)] = [...PLACED]; else delete placedAll[hashOf(pg)];
+  try { localStorage.setItem(PLACED_KEY, JSON.stringify(placedAll)); } catch (_) {}
+}
+function placedInfo(pg) {
+  const tot = pg.items.length;
+  if (!tot) { $("info").textContent = ""; return; }
+  const n = pg.items.filter(b => PLACED.has(b.n)).length;
+  $("info").innerHTML = n ? `${n} of ${tot} placed${n === tot ? " ✓" : ""} · <button id="placedClear" type="button">clear</button>`
+    : "Tap a brick on the map once you've placed it.";
+  const c = document.getElementById("placedClear");
+  if (c) c.onclick = () => { PLACED.clear(); placedSave(pg); show(page); };
+}
 $("mapwrap").addEventListener("click", e => {
-  const g = e.target.closest("g[data-idx]"); if (!g) return;
-  const { b, kind } = current[+g.dataset.idx], r = rect(b);
-  const what = kind === "top" ? "new, on top" : kind === "attach" ? "part of a sub-build" : kind === "hang" ? `part of the sub-build, hanging below (layer ${b.k + 1})` : kind === "old" ? "already placed" : "layer below";
-  const nm = bname(b);
-  $("info").textContent = `${nm[0].toUpperCase() + nm.slice(1)} ${b.size} · columns ${r.x + 1}–${r.x + r.w} · rows ${r.y + 1}–${r.y + r.h} · layer ${b.k + 1} (${what})`;
+  const g = e.target.closest("g[data-idx]"); if (!g || page < 0) return;
+  const { b, kind } = current[+g.dataset.idx]; if (kind !== "top") return;
+  const pg = pages[page];
+  if (PLACED.has(b.n)) PLACED.delete(b.n); else PLACED.add(b.n);
+  placedSave(pg);
+  const z = $("mapwrap").scrollLeft; show(page); $("mapwrap").scrollLeft = z;
 });
 $("prev").onclick = () => show(page - 1);
 $("next").onclick = () => show(page + 1);
