@@ -314,7 +314,7 @@ const STYLE = {
   old:  { col: h => (trueStyle() ? [fadeOf(h), fadeEdge(h)] : [h, LS.edge(h)]), dash: false, studs: true },
   top:  { col: h => (trueStyle() ? [h, LS.edge(h)] : ["#f7ce1e", "#5c4a00"]), dash: false, studs: true },
   below:{ col: h => (trueStyle() ? [h, LS.edge(h)] : ["#1e8fe6", "#06345a"]), dash: false, studs: true },
-  attach:{ col: h => (trueStyle() ? [h, LS.edge(h)] : ["#a97fe0", "#3c2366"]), dash: false, studs: true },
+  attach:{ col: h => (trueStyle() ? [h, RING_PIECE] : ["#a97fe0", "#3c2366"]), dash: false, studs: true },   // a sub-build: purple (or, in true colours, a purple outline)
   hang: { col: h => ["none", "#2a1250"], dash: true, studs: false },
 };
 let current = [];
@@ -377,7 +377,7 @@ function mapSVG(pg) {
     bricks.filter(b => b.k === L - 1 && placedPg[b.n] < pg.idx).forEach(b => s += brickSVG(b, "ref"));
     bricks.filter(b => b.k === L && placedPg[b.n] < pg.idx).forEach(b => s += brickSVG(b, "old"));
     if (pg.kind === "stand") pg.pl.layers.flat().map(B_).filter(b => b.k === L).forEach(b => s += brickSVG(b, "old", RING_PILLAR));
-    if (pg.kind === "attach") pieceBricks(pg.pc).map(B_).filter(b => b.k === L).forEach(b => s += brickSVG(b, "attach", RING_PIECE));
+    if (pg.kind === "attach") pieceBricks(pg.pc).map(B_).filter(b => b.k === L).forEach(b => s += brickSVG(b, "attach"));
     // a sub-build's lower bricks, hanging below this layer: dashed outlines drawn over everything, so its shape and turn are clear
     if (pg.kind === "attach") pieceBricks(pg.pc).map(B_).filter(b => b.k < L).forEach(b => s += brickSVG(b, "hang"));
     pg.items.forEach(b => s += brickSVG(b, "top"));
@@ -389,7 +389,7 @@ function mapSVG(pg) {
     let s = svgOpen(x0, y0, x1, y1, `Map of sub-build ${pg.pc.name}, layer ${L + 1}`) + gridSVG(x0, y0, x1, y1, 2);
     const done = new Set(pg.pc.layers.slice(0, pg.li).flat().concat(...pg.pc.subs.filter(sb => sb.attach < L).map(pieceBricks)));
     all.filter(b => b.k === L - 1 && done.has(b.n)).forEach(b => s += brickSVG(b, "ref"));
-    pg.attach.forEach(sb => pieceBricks(sb).map(B_).filter(b => b.k === L).forEach(b => s += brickSVG(b, "attach", RING_PIECE)));
+    pg.attach.forEach(sb => pieceBricks(sb).map(B_).filter(b => b.k === L).forEach(b => s += brickSVG(b, "attach")));
     pg.items.forEach(b => s += brickSVG(b, "top"));
     if (pg.li > 0) s += supportDots(all.filter(b => b.k === L - 1 && done.has(b.n)), current.filter(c => c.b.k === L && STYLE[c.kind].studs).map(c => [c.b, c.kind]));
     return s + "</svg>";
@@ -486,7 +486,7 @@ function show(i) {
     lg = `<span>${newSw}new: place on top</span>`;
     if (pg.kind === "main" ? pg.layer > 0 : pg.kind === "piece" && pg.li > 0) lg += `<span><svg width="12" height="12" viewBox="0 0 12 12" style="vertical-align:-1px"><circle cx="6" cy="6" r="2.6" fill="#5c4a00" opacity=".7"/></svg>stud resting on the layer below</span>`;
     if (pg.kind !== "main" && pg.kind !== "piece") lg = "";
-    const subSw = trueStyle() ? sw(main, `3px solid ${RING_PIECE}`) : sw("#a97fe0", `3px solid ${RING_PIECE}`);
+    const subSw = trueStyle() ? sw(main, `1.5px solid ${trueStyle() ? RING_PIECE : "#3c2366"}`) : sw("#a97fe0", `1.5px solid ${trueStyle() ? RING_PIECE : "#3c2366"}`);
     if (pg.kind === "attach") lg += `<span>${subSw}sub-build ${pg.pc.name}: its bricks in this layer</span>` +
       (pieceBricks(pg.pc).some(n => bricks[n].k < pg.layer) ? `<span>${sw("none", "1.5px dashed #2a1250")}its lower bricks, hanging below</span>` : "");
     if (pg.kind === "piece" && pg.attach.length) lg += `<span>${subSw}sub-build ${pg.attach.map(x => x.name).join(", ")} lands here</span>`;
@@ -533,6 +533,10 @@ function show(i) {
 // map counts how many of the step's new bricks are placed, and the marks are kept on this device, per step
 const PLACED_KEY = "lego-placed:" + location.pathname;
 let placedAll = {}; try { placedAll = JSON.parse(localStorage.getItem(PLACED_KEY) || "{}"); } catch (_) {}
+// marks made on the anchor-brick pages (2026-12-06 to 12-09, Möbius) belong to the layer's own page now
+Object.keys(placedAll).forEach(k => { const m = k.match(/^#step-(\d+)-anchor$/); if (!m) return;
+  const t = "#step-" + m[1]; placedAll[t] = [...new Set((placedAll[t] || []).concat(placedAll[k]))]; delete placedAll[k];
+  try { localStorage.setItem(PLACED_KEY, JSON.stringify(placedAll)); } catch (_) {} });
 let PLACED = new Set();
 function placedLoad(pg) { PLACED = new Set(placedAll[hashOf(pg)] || []); }
 function placedSave(pg) {
