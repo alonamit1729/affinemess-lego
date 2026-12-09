@@ -158,6 +158,8 @@ html.fullview .am-home, html.fullview header .am-link, html.fullview header .col
 .slider .track input { width: 100%; margin: 0; }
 #prog { height: 5px; border-radius: 3px; margin: 0 7px; }
 #resume { font-size: 10px; padding: 4px 8px; }
+.layerdone .act { display: flex; align-items: center; gap: 8px; padding-right: 8px; border-right: 1px solid var(--line); }
+.layerdone .act:last-child { padding-right: 0; border-right: 0; }
 .layerdone { margin-left: auto; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; }
 .layerdone .done { color: #B85820; font-weight: 600; }
 .layerdone button { font-size: 10px; padding: 4px 8px; }
@@ -530,6 +532,7 @@ function show(i) {
       if (m) t += `<p>${m === 1 ? "One of them is a grey brick" : `${m} of them are grey bricks`} of pillar ${pl.name}, which grows with the band from here up to its top.</p>`; });
   }
   if (i === pages.length - 1) t += `<p><b>Done.</b> The ${SC.colors[2][1]} circle and the ${SC.colors[5][1]} one each pass through the other once: they are linked, like two links of a chain. The band between them has two sides, ${SC.colors[0][1]} and ${SC.colors[1][1]}, and turns once completely as it goes around.</p>`;
+  if (actOf(pg)) t += `<p>Once it's done, tap <b>Done</b> at the top of the page, so that Resume knows.</p>`;
   $("todo").innerHTML = t;
 }
 // tap-to-mark (top view): tap a new brick once it's on the model; it fades and gets a check mark, the line under the
@@ -563,20 +566,44 @@ $("mapwrap").addEventListener("click", e => {
   placedSave(pg);
   const z = $("mapwrap").scrollLeft; show(page); $("mapwrap").scrollLeft = z;
 });
+// actions: standing a pillar, lowering a sub-build (onto the model or onto another sub-build). There is no loose brick
+// to tap for them, so each has its own Done mark, kept on this device beside the brick marks.
+const actOf = p => p.kind === "stand" ? `pillar ${p.pl.name} is standing` : p.kind === "attach" && !p.pc.anchor ? `sub-build ${p.pc.name} is lowered`
+  : p.kind === "piece" && p.attach.length ? `sub-build${p.attach.length > 1 ? "s" : ""} ${p.attach.map(sb => sb.name).join(" and ")} ${p.attach.length > 1 ? "are" : "is"} lowered onto ${p.pc.name}` : "";
+const ACT_KEY = "lego-actions:" + location.pathname;
+let ACT = new Set(), actRaw = null;
+try { actRaw = localStorage.getItem(ACT_KEY); ACT = new Set(JSON.parse(actRaw || "[]")); } catch (_) {}
+const actSave = () => { try { localStorage.setItem(ACT_KEY, JSON.stringify([...ACT])); } catch (_) {} };
+// progress saved before actions had a mark (until 2026-12-09): an action counts as done if a later page has marks
+if (actRaw === null) {
+  let later = false;
+  for (let k = pages.length - 1; k >= 0; k--) {
+    if (later && actOf(pages[k])) ACT.add(hashOf(pages[k]));
+    if ((placedAll[hashOf(pages[k])] || []).length) later = true;
+  }
+  actSave();
+}
 // layers done: a layer is done when every brick of all its pages (the layer itself, its sub-builds and pillars) is
-// marked placed. The strip under the step slider shows done steps (and, paler, partly done ones), "Resume" jumps to
-// the first unfinished step, and the button by the parts list marks or unmarks a whole layer at once.
+// marked placed and every action in it is marked done. The strip under the step slider shows done steps (and, paler,
+// partly done ones), "Resume" jumps to the first page not done yet, and the button by the parts list marks or unmarks
+// a whole layer at once.
 const setOf = p => new Set(placedAll[hashOf(p)] || []);
-const pageDone = p => p.items.length > 0 && p.items.every(b => setOf(p).has(b.n));
-const layerPages = s => pages.filter(p => p.s === s && p.items.length);
+const tracked = p => p.items.length > 0 || !!actOf(p);
+const pageDone = p => tracked(p) && p.items.every(b => setOf(p).has(b.n)) && (!actOf(p) || ACT.has(hashOf(p)));
+const pageStarted = p => setOf(p).size > 0 || ACT.has(hashOf(p));
+const layerPages = s => pages.filter(p => p.s === s && tracked(p));
 const layerDone = s => { const L = layerPages(s); return L.length > 0 && L.every(pageDone); };
 function markLayer(s, on) {
-  layerPages(s).forEach(p => { if (on) placedAll[hashOf(p)] = p.items.map(b => b.n); else delete placedAll[hashOf(p)]; });
+  layerPages(s).forEach(p => {
+    if (on && p.items.length) placedAll[hashOf(p)] = p.items.map(b => b.n); else if (!on) delete placedAll[hashOf(p)];
+    if (actOf(p)) { if (on) ACT.add(hashOf(p)); else ACT.delete(hashOf(p)); }
+  });
   try { localStorage.setItem(PLACED_KEY, JSON.stringify(placedAll)); } catch (_) {}
+  actSave();
   show(page);
 }
 function progressUI() {
-  const N = pages.length, st = pages.map(p => p.items.length ? (pageDone(p) ? 2 : setOf(p).size ? 1 : 0) : (layerDone(p.s) ? 2 : 0));
+  const N = pages.length, st = pages.map(p => tracked(p) ? (pageDone(p) ? 2 : pageStarted(p) ? 1 : 0) : (layerDone(p.s) ? 2 : 0));
   const col = ["transparent", "rgba(184,88,32,.38)", "#B85820"], seg = [];
   // page i sits at slider value i + 1 of N: its piece of the strip is centred there
   let i = 0;
@@ -584,16 +611,23 @@ function progressUI() {
     const a = Math.max(0, (i + 0.5) / N * 100), b = Math.min(100, (j + 1.5) / N * 100);
     seg.push(`${col[st[i]]} ${a.toFixed(3)}%`, `${col[st[i]]} ${b.toFixed(3)}%`); i = j + 1; }
   $("prog").style.background = `linear-gradient(to right, ${seg.join(", ")}), var(--line)`;
-  const any = st.some(v => v), next = pages.findIndex((p, k) => p.items.length && st[k] !== 2);
+  const any = st.some(v => v), next = pages.findIndex((p, k) => tracked(p) && st[k] !== 2);
   $("resume").hidden = !any || next < 0 || next === page;
   $("resume").onclick = () => show(next);
 }
 function layerUI(pg) {
-  const el = $("layerdone"), s = pg.s;
-  if (!layerPages(s).length) { el.innerHTML = ""; return; }
-  el.innerHTML = layerDone(s) ? `<span class="done">✓ Layer ${s + 1} done</span><button type="button">undo</button>`
-    : `<button type="button">Mark layer ${s + 1} done</button>`;
-  el.querySelector("button").onclick = () => markLayer(s, !layerDone(s));
+  const el = $("layerdone"), s = pg.s, a = actOf(pg), h = hashOf(pg);
+  let html = "";
+  // this page's action (stand a pillar, lower a sub-build): its own Done mark, apart from the bricks
+  if (a) html += `<span class="act">` + (ACT.has(h) ? `<span class="done">✓ ${a[0].toUpperCase() + a.slice(1)}</span><button type="button" data-act>undo</button>`
+    : `<button type="button" class="primary" data-act title="Mark this step done, so that Resume moves past it">Done</button>`) + `</span>`;
+  if (layerPages(s).length) html += `<span class="act">` + (layerDone(s) ? `<span class="done">✓ Layer ${s + 1} done</span><button type="button" data-layer>undo</button>`
+    : `<button type="button" data-layer>Mark layer ${s + 1} done</button>`) + `</span>`;
+  el.innerHTML = html;
+  const ab = el.querySelector("[data-act]");
+  if (ab) ab.onclick = () => { if (ACT.has(h)) ACT.delete(h); else ACT.add(h); actSave(); show(page); };
+  const lb = el.querySelector("[data-layer]");
+  if (lb) lb.onclick = () => markLayer(s, !layerDone(s));
 }
 $("prev").onclick = () => show(page - 1);
 $("next").onclick = () => show(page + 1);
