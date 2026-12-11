@@ -532,7 +532,7 @@ function show(i) {
       if (m) t += `<p>${m === 1 ? "One of them is a grey brick" : `${m} of them are grey bricks`} of pillar ${pl.name}, which grows with the band from here up to its top.</p>`; });
   }
   if (i === pages.length - 1) t += `<p><b>Done.</b> The ${SC.colors[2][1]} circle and the ${SC.colors[5][1]} one each pass through the other once: they are linked, like two links of a chain. The band between them has two sides, ${SC.colors[0][1]} and ${SC.colors[1][1]}, and turns once completely as it goes around.</p>`;
-  if (actOf(pg)) t += `<p>Once it's done, tap <b>Done</b> at the top of the page, so that Resume knows.</p>`;
+  if (actOf(pg)) t += `<p>Once it's done, tap <b>Done</b> at the top of the page, so that Resume knows (tapping a brick on a later page of this layer does it too).</p>`;
   $("todo").innerHTML = t;
 }
 // tap-to-mark (top view): tap a new brick once it's on the model; it fades and gets a check mark, the line under the
@@ -562,13 +562,13 @@ $("mapwrap").addEventListener("click", e => {
   const g = e.target.closest("g[data-idx]"); if (!g || page < 0) return;
   const { b, kind } = current[+g.dataset.idx]; if (kind !== "top") return;
   const pg = pages[page];
-  if (PLACED.has(b.n)) PLACED.delete(b.n); else PLACED.add(b.n);
+  if (PLACED.has(b.n)) PLACED.delete(b.n); else { PLACED.add(b.n); actsBefore(pg); }
   placedSave(pg);
   const z = $("mapwrap").scrollLeft; show(page); $("mapwrap").scrollLeft = z;
 });
 // actions: standing a pillar, lowering a sub-build (onto the model or onto another sub-build). There is no loose brick
 // to tap for them, so each has its own Done mark, kept on this device beside the brick marks.
-const actOf = p => p.kind === "stand" ? `pillar ${p.pl.name} is standing` : p.kind === "attach" && !p.pc.anchor ? `sub-build ${p.pc.name} is lowered`
+const actOf = p => p.kind === "pillar" ? `pillar ${p.pl.name} is built` : p.kind === "stand" ? `pillar ${p.pl.name} is standing` : p.kind === "attach" && !p.pc.anchor ? `sub-build ${p.pc.name} is lowered`
   : p.kind === "piece" && p.attach.length ? `sub-build${p.attach.length > 1 ? "s" : ""} ${p.attach.map(sb => sb.name).join(" and ")} ${p.attach.length > 1 ? "are" : "is"} lowered onto ${p.pc.name}` : "";
 const ACT_KEY = "lego-actions:" + location.pathname;
 let ACT = new Set(), actRaw = null;
@@ -583,13 +583,25 @@ if (actRaw === null) {
   }
   actSave();
 }
+// a brick tapped on a page means the steps before it in the same layer (building and standing pillars, lowering
+// sub-builds) were done, so they get their Done marks too: checking every brick of a layer is enough to finish it.
+function actsBefore(pg) {
+  let add = false;
+  pages.forEach(q => { if (q.s === pg.s && q.idx < pg.idx && actOf(q) && !ACT.has(hashOf(q))) { ACT.add(hashOf(q)); add = true; } });
+  if (add) actSave();
+}
+try { if (!localStorage.getItem(ACT_KEY + ":implied")) {
+  pages.forEach(p => { if ((placedAll[hashOf(p)] || []).length) actsBefore(p); });
+  localStorage.setItem(ACT_KEY + ":implied", "1");
+} } catch (_) {}
 // layers done: a layer is done when every brick of all its pages (the layer itself, its sub-builds and pillars) is
 // marked placed and every action in it is marked done. The strip under the step slider shows done steps (and, paler,
 // partly done ones), "Resume" jumps to the first page not done yet, and the button by the parts list marks or unmarks
 // a whole layer at once.
 const setOf = p => new Set(placedAll[hashOf(p)] || []);
 const tracked = p => p.items.length > 0 || !!actOf(p);
-const pageDone = p => tracked(p) && p.items.every(b => setOf(p).has(b.n)) && (!actOf(p) || ACT.has(hashOf(p)));
+const allMarked = p => p.items.every(b => setOf(p).has(b.n));
+const pageDone = p => tracked(p) && (p.kind === "pillar" ? ACT.has(hashOf(p)) || allMarked(p) : allMarked(p) && (!actOf(p) || ACT.has(hashOf(p))));
 const pageStarted = p => setOf(p).size > 0 || ACT.has(hashOf(p));
 const layerPages = s => pages.filter(p => p.s === s && tracked(p));
 const layerDone = s => { const L = layerPages(s); return L.length > 0 && L.every(pageDone); };
