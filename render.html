@@ -127,7 +127,8 @@ a.am-btn { text-decoration:none; display:inline-block; }
       <h3>Looking around</h3>
       <p>Scroll or pinch to zoom, drag to move, double-click to switch between the whole picture and full size. At full size every stud is visible.</p>
       <h3>How it was made</h3>
-      <p>Every brick is a real brick of the buildable model: the same brick list drives the 3D view and the instructions. Rendered in Blender (Cycles) from that list, with rounded stud edges and a glossy ABS-like material.</p>
+      <p id="how-photo">This picture shows the model at home, at its real size. It was made with an AI image generator from our render of the model, so the room and the person are imagined, and some bricks may differ from the real plan. Pick another colour scheme to see a render made brick for brick from the plan.</p>
+      <p id="how-render">Every brick is a real brick of the buildable model: the same brick list drives the 3D view and the instructions. Rendered in Blender (Cycles) from that list, with rounded stud edges and a glossy ABS-like material.</p>
     </aside>
   </div>
 </div>
@@ -173,6 +174,8 @@ function partsRows(name, sc) {
     return `<tr><td>${c.name[0].toUpperCase() + c.name.slice(1)} 2×4 / 2×2</td><td>${n4.toLocaleString("en-US")} / ${n2}</td></tr>`;
   }).join("");
 }
+// models with a lifestyle photo for the default scheme: img/photo-<model>.webp, 2336 x 1752
+const PHOTO = { mobius: 1, trefoil: 1, boy: 1, antioloid: 1, penrose: 1 };
 const MODELS = {
   mobius: { w: 3200, h: 2560, alt: sc => `Photo-real render of the brick Möbius strip in ${LEGO_SCHEMES.distinct(sc).map(c => c.name).join(", ")}`,
     html: `<h2>A Möbius strip in bricks</h2>
@@ -224,7 +227,11 @@ let curName, schemeId = new URLSearchParams(location.search).get("scheme");
 function load(name, id = schemeId) {
   cur = MODELS[name]; curName = name;
   const sc = LEGO_SCHEMES.get(name, id); schemeId = sc.id;
-  img.src = `img/render-${name}${LEGO_SCHEMES.suffix(sc)}.webp`; img.alt = cur.alt(sc); img.width = cur.w; img.height = cur.h;
+  const photo = PHOTO[name] && sc.id === "classic";
+  if (photo) { cur = Object.assign({}, cur, { w: 2336, h: 1752 }); img.src = `img/photo-${name}.webp`; img.alt = cur.alt(sc).replace("Photo-real render of", "A woman at home beside"); }
+  else { img.src = `img/render-${name}${LEGO_SCHEMES.suffix(sc)}.webp`; img.alt = cur.alt(sc); }
+  img.width = cur.w; img.height = cur.h;
+  document.getElementById("how-photo").hidden = !photo; document.getElementById("how-render").hidden = photo;
   document.getElementById("about").innerHTML = cur.html.replace("__PARTS__", partsRows(name, sc))
     .replace(/__C(\d)__/g, (_, r) => sc.colors[+r][1]).replace("</h2>", "</h2>" + (sc.note ? `<p><em>${sc.note}</em></p>` : ""));
   document.getElementById("scheme").parentElement.hidden = LEGO_SCHEMES.MODELS[name].length < 2;
