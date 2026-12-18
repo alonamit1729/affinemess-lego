@@ -19,3 +19,7 @@ so re-rendered pictures no longer grow the website repo's history.
 LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this project. These are
 independent, fan-made models of mathematical surfaces. The pictures, instructions and text are © Alon Amit, all
 rights reserved: no open license has been granted for this repo (decided 2026-12-08; Alon may revisit it).
+
+## License
+
+Content (models, instructions, pictures): [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Code: [MIT](LICENSE). Details: [LICENSE-CONTENT.md](LICENSE-CONTENT.md).
