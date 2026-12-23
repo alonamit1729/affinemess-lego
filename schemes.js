@@ -35,6 +35,11 @@
                          // 3 pillars inside the hollow hands, 4 the drawing (black tiles on the white baseplates)
       { id: "classic", name: "Nougat hands, white sleeves", style: "true", colors: [["#f6d7b3", "light nougat"], WHITE, DBG, ["#a0a5a9", "light bluish grey"], BLACK] },
     ],
+    "ribbon-knot": [   // the ribbon knot (2026-12-23): roles 0-3 = the four equal parts, one per foot
+      { id: "classic", name: "Blue, green, tan, dark orange", style: "true", colors: [["#0a3463", "dark blue"], ["#708e7c", "sand green"], TAN, ["#a95500", "dark orange"]] },
+      { id: "nougat", name: "Medium nougat", style: "true", colors: [["#aa7d55", "medium nougat"], ["#aa7d55", "medium nougat"], ["#aa7d55", "medium nougat"], ["#aa7d55", "medium nougat"]] },
+      { id: "orange", name: "Orange", style: "true", colors: [["#fe8a18", "orange"], ["#fe8a18", "orange"], ["#fe8a18", "orange"], ["#fe8a18", "orange"]] },
+    ],
     penrose: [   // Penrose stairs (2026-12-01): 0 walls, 1 parapet, 2 trim (plinth and string course), 3 windows, 4 door,
                  // 5-12 the stair treads, three steps per role, from the lowest step up
       { id: "classic", name: "Tan and white", style: "true", colors: [TAN, TAN, ["#958a73", "dark tan"], BLACK, ["#582a12", "reddish brown"], WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE] },
