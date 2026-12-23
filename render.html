@@ -119,6 +119,7 @@ a.am-btn { text-decoration:none; display:inline-block; }
       <button class="am-btn" id="b-antioloid">Anti-oloid</button>
       <button class="am-btn" id="b-borromean">Borromean rings</button>
       <button class="am-btn" id="b-penrose">Penrose stairs</button>
+      <button class="am-btn" id="b-drawing-hands">Drawing hands</button>
     </div>
     <label class="am-label colours">Colours <select class="am-input" id="scheme" aria-label="Colour scheme"></select></label>
     <span class="am-spacer"></span>
@@ -173,7 +174,8 @@ const COUNTS = { mobius: {"2×4": [1310, 0, 0, 136], "2×3": [1211, 0, 0, 0], "2
                  boy: {"2×4": [1154, 0, 52, 0, 313], "2×3": [0, 0, 95, 0, 221], "2×2": [244, 0, 26, 0, 49], "1×4": [474, 0, 39, 0, 53], "1×3": [679, 0, 80, 0, 92], "1×2": [506, 0, 68, 0, 62], "1×1": [47, 0, 11, 0, 3]},
                  antioloid: {"2×4": [270, 440, 102, 328, 0, 137], "2×3": [396, 0, 125, 0, 0, 93], "2×2": [78, 163, 49, 0, 0, 36], "1×4": [118, 188, 65, 0, 0, 64], "1×3": [182, 220, 97, 0, 0, 81], "1×2": [86, 307, 65, 0, 0, 75], "1×1": [11, 19, 6, 0, 0, 17]},
                  borromean: {"2×4": [313, 444, 92, 0, 0, 74, 89], "2×3": [273, 0, 99, 0, 0, 85, 106], "2×2": [67, 144, 43, 0, 0, 34, 21], "1×4": [81, 187, 53, 0, 0, 71, 43], "1×3": [146, 257, 91, 0, 0, 104, 103], "1×2": [115, 197, 69, 0, 0, 111, 69], "1×1": [25, 11, 19, 0, 0, 31, 12]},
-                 penrose: {"2×4": [601, 0, 128, 0, 2, 8, 8, 8, 3, 8, 8, 8, 9], "2×3": [351, 0, 2, 9, 0, 2, 2, 1, 9, 2, 2, 2, 3], "2×2": [28, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0], "1×4": [31, 23, 49, 27, 3, 3, 2, 4, 0, 2, 2, 5, 0], "1×3": [78, 8, 8, 62, 0, 2, 0, 0, 0, 0, 0, 0, 0], "1×2": [16, 5, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0], "1×1": [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]} };
+                 penrose: {"2×4": [601, 0, 128, 0, 2, 8, 8, 8, 3, 8, 8, 8, 9], "2×3": [351, 0, 2, 9, 0, 2, 2, 1, 9, 2, 2, 2, 3], "2×2": [28, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0], "1×4": [31, 23, 49, 27, 3, 3, 2, 4, 0, 2, 2, 5, 0], "1×3": [78, 8, 8, 62, 0, 2, 0, 0, 0, 0, 0, 0, 0], "1×2": [16, 5, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0], "1×1": [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+                 "drawing-hands": {"2×4 plate": [488, 296, 64, 0, 0], "2×3 plate": [177, 73, 44, 0, 0], "2×2 plate": [147, 67, 87, 187, 0], "1×4 plate": [129, 39, 13, 0, 0], "1×3 plate": [153, 60, 28, 0, 0], "1×2 plate": [317, 193, 271, 54, 0], "1×1 plate": [582, 205, 283, 9, 0], "2×4 tile": [8, 4, 0, 0, 0], "2×3 tile": [6, 0, 0, 0, 0], "2×2 tile": [10, 2, 0, 0, 0], "1×4 tile": [19, 19, 0, 0, 28], "1×3 tile": [39, 12, 0, 0, 11], "1×2 tile": [110, 22, 0, 0, 21], "1×1 tile": [364, 116, 0, 0, 14]} };
 function partsRows(name, sc) {
   if (!Array.isArray(COUNTS[name]))   // one row per colour and size
     return LEGO_SCHEMES.distinct(sc).map(c => Object.entries(COUNTS[name]).map(([z, per]) => {
@@ -216,6 +218,13 @@ const MODELS = {
       <table class="facts"><tr><td>Bricks</td><td>1,547</td></tr>__PARTS__
       <tr><td>Baseplate</td><td>1 (48 × 48, light bluish grey)</td></tr>
       <tr><td>Size</td><td>37 × 37 × 26 cm</td></tr><tr><td>Layers</td><td>27</td></tr><tr><td>Weight</td><td>≈ 2.9 kg</td></tr></table>` },
+  "drawing-hands": { w: 2400, h: 1800, alt: sc => `Render of two Lego hands rising from white baseplates, each holding a pencil and drawing the other's sleeve, in ${LEGO_SCHEMES.distinct(sc).map(c => c.name).join(", ")}`,
+    how: "Every piece is a real piece of the buildable model: the same list drives the 3D view and the instructions. Rendered in the browser (three.js) from that list.",
+    html: `<h2>Drawing hands</h2>
+      <p>Two hands rise from the paper, each holding a pencil and drawing the other's sleeve: a Lego take on M. C. Escher's lithograph <em>Drawing Hands</em> (1948). The hands come from a realistic 3D hand (Blender Studio's Human Base Meshes, CC0), posed by hand to hold the pencils, at one and a half times life size. They are hollow, built from plates with tiles on top, and stand on six white baseplates where black tiles draw the flat parts of the sleeves. Each pencil, a stack of 2×2 round bricks, slides through a tunnel between thumb and fingers until its point touches the end of the other sleeve's line.</p>
+      <table class="facts"><tr><td>Pieces</td><td>4,771</td></tr>__PARTS__
+      <tr><td>Baseplates</td><td>6 (32 × 32, white)</td></tr><tr><td>Pencils</td><td>2 (60 round bricks)</td></tr>
+      <tr><td>Size</td><td>77 × 51 × 25 cm</td></tr><tr><td>Steps</td><td>37</td></tr><tr><td>Weight</td><td>≈ 3.3 kg</td></tr></table>` },
   boy: { w: 2225, h: 1780, alt: sc => `Photo-real render of an open Boy's surface in ${LEGO_SCHEMES.distinct(sc).map(c => c.name).join(", ")} bricks`,
     html: `<h2>Boy's surface, opened</h2>
       <p>The real projective plane immersed in space (Bryant–Kusner), with a disc cut out of the top: what's left is a Möbius band. Its edge is the __C2__ rim; the __C4__ bricks trace the double curve, whose three loops meet at the triple point. One side, so one colour: __C0__. It is drawn at one-stud resolution, as a band four studs thick, and the bricks of each layer straddle the joints of the layer below.</p>
@@ -244,6 +253,7 @@ function load(name, id = schemeId) {
   else { img.src = `img/render-${name}${LEGO_SCHEMES.suffix(sc)}.webp`; img.alt = cur.alt(sc); }
   img.width = cur.w; img.height = cur.h;
   document.getElementById("how-photo").hidden = !photo; document.getElementById("how-render").hidden = photo;
+  const how = document.getElementById("how-render"); how.dataset.text ||= how.textContent; how.textContent = cur.how || how.dataset.text;
   document.getElementById("about").innerHTML = cur.html.replace("__PARTS__", partsRows(name, sc))
     .replace(/__C(\d)__/g, (_, r) => sc.colors[+r][1]).replace("</h2>", "</h2>" + (sc.note ? `<p><em>${sc.note}</em></p>` : ""));
   document.getElementById("scheme").parentElement.hidden = LEGO_SCHEMES.MODELS[name].length < 2;
@@ -276,6 +286,7 @@ document.getElementById("b-boy").onclick = () => load("boy");
 document.getElementById("b-antioloid").onclick = () => load("antioloid");
 document.getElementById("b-borromean").onclick = () => load("borromean");
 document.getElementById("b-penrose").onclick = () => load("penrose");
+document.getElementById("b-drawing-hands").onclick = () => load("drawing-hands");
 document.getElementById("scheme").onchange = e => { const keep = [s, tx, ty]; load(curName, e.target.value); [s, tx, ty] = keep; clamp(); apply(); };
 new ResizeObserver(() => cur && fit()).observe(view);
 load(MODELS[location.hash.slice(1)] ? location.hash.slice(1) : "trefoil");

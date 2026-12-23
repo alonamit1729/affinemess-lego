@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#888}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const Q = new URLSearchParams(location.search);
+const W = +Q.get('w') || 1600, H = +Q.get('h') || 1200;
+const D = await (await fetch(Q.get('data') || 'model.json')).json();
+const scheme = Q.get('scheme') || 'skin';
+const COLORS = {
+  skin:  {1: 0xF6D7B3, 2: 0xF2F3F2, 3: 0x6C6E68, 4: 0xA0A5A9},
+  mono:  {1: 0xF2F3F2, 2: 0xA0A5A9, 3: 0x42464A, 4: 0x8A8E91},
+}[scheme];
+
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9a9a98);
+
+// ---------- table and paper
+function noiseTex(n, base, amp, seed) {
+  const c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d'); const im = g.createImageData(n, n);
+  let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n * n; i++) { const v = base + (rnd() - 0.5) * amp; im.data.set([v, v, v, 255], 4 * i); }
+  g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const tableTex = noiseTex(512, 150, 120, 7); tableTex.repeat.set(10, 10);
+const table = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshStandardMaterial({map: tableTex, roughness: 0.95}));
+table.position.z = -1; table.receiveShadow = true; scene.add(table);
+
+const P = D.paper, side = P.side;
+const pc = document.createElement('canvas'); const PX = 4096; pc.width = pc.height = PX;
+const g = pc.getContext('2d');
+g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, PX, PX);
+// paper grain
+for (let i = 0; i < 60000; i++) { g.fillStyle = `rgba(120,110,90,${Math.random()*0.05})`; g.fillRect(Math.random()*PX, Math.random()*PX, 2, 2); }
+const ang = P.angle * Math.PI / 180, ca = Math.cos(ang), sa = Math.sin(ang);
+// world (x,y) -> paper canvas pixel
+function toPx(x, y) {
+  const dx = x - P.center[0], dy = y - P.center[1];
+  const u = dx * ca + dy * sa, v = -dx * sa + dy * ca;   // rotate into paper frame
+  return [(u / side + 0.5) * PX, (0.5 - v / side) * PX];
+}
+let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function stroke(pts, width = 7, passes = 2, alpha = 0.8) {
+  for (let p = 0; p < passes; p++) {
+    g.strokeStyle = `rgba(40,38,36,${alpha})`; g.lineWidth = width * (0.7 + 0.5 * rnd()); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath();
+    pts.forEach(([x, y], i) => {
+      const [a, b] = toPx(x + (rnd() - .5) * 1.2, y + (rnd() - .5) * 1.2);
+      i ? g.lineTo(a, b) : g.moveTo(a, b);
+    });
+    g.stroke();
+  }
+}
+function lerpPts(a, b, n = 24) { const r = []; for (let i = 0; i <= n; i++) r.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); return r; }
+const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s];
+for (const L of D.lines) stroke(L.pts, 11 * L.w, L.w > 0.8 ? 2 : 1, 0.55 + 0.3 * L.w);
+const paperTex = new THREE.CanvasTexture(pc); paperTex.colorSpace = THREE.SRGBColorSpace; paperTex.anisotropy = 8;
+const paper = new THREE.Mesh(new THREE.PlaneGeometry(side, side), new THREE.MeshStandardMaterial({map: paperTex, roughness: 0.9}));
+paper.position.set(P.center[0], P.center[1], 0); paper.rotation.z = ang; paper.receiveShadow = true; if (!D.base) scene.add(paper);
+
+// ---------- Lego pieces
+const st = D.stud, pl = D.plate, o = D.origin;
+const groups = new Map();
+const CUT = Q.get('cuty') !== null ? +Q.get('cuty') : null;   // cutaway: drop pieces in front of y = CUT
+for (const p of D.pieces) {
+  const [i, j, k, a, b, m, tile] = p;
+  if (CUT !== null && o[1] + (j + b / 2) * st < CUT) continue;
+  const key = `${a}x${b}`;
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key).push(p);
+}
+const mats = {};
+for (const m of [1, 2, 3, 4]) mats[m] = new THREE.MeshStandardMaterial({color: COLORS[m], roughness: 0.32, metalness: 0});
+const dummy = new THREE.Object3D(); const col = new THREE.Color();
+for (const [key, list] of groups) {
+  const [a, b] = key.split('x').map(Number);
+  const geo = new RoundedBoxGeometry(a * st - 0.25, b * st - 0.25, pl - 0.15, 2, 0.45);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({roughness: 0.3}), list.length);
+  list.forEach((p, n) => {
+    const [i, j, k, , , m] = p;
+    dummy.position.set(o[0] + (i + a / 2) * st, o[1] + (j + b / 2) * st, (k + 0.5) * pl);
+    dummy.updateMatrix(); mesh.setMatrixAt(n, dummy.matrix);
+    mesh.setColorAt(n, col.set(COLORS[m]));
+  });
+  mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
+}
+// studs on non-tile top faces are covered, so none are drawn; tiles are flat.
+
+
+// ---------- Lego-base variant: white baseplates with studs, the drawing in black tiles
+if (D.base) {
+  const B = D.base, NI = B.ni || B.n, NJ = B.nj || B.n, x0 = o[0] + B.i0 * st, y0 = o[1] + B.j0 * st, LX = NI * st, LY = NJ * st;
+  const white = new THREE.MeshStandardMaterial({color: 0xF4F4F4, roughness: 0.3});
+  const bp = new THREE.Mesh(new THREE.BoxGeometry(LX - 0.4, LY - 0.4, 1.6), white);
+  bp.position.set(x0 + LX / 2, y0 + LY / 2, -0.8); bp.receiveShadow = bp.castShadow = true; scene.add(bp);
+  // seams between the 32x32 baseplates
+  const seamM = new THREE.MeshBasicMaterial({color: 0xBFBFBF});
+  for (let q = 32; q < NI; q += 32) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, LY), seamM); m.position.set(x0 + q * st, y0 + LY / 2, 0.02); scene.add(m); }
+  for (let q = 32; q < NJ; q += 32) { const m = new THREE.Mesh(new THREE.PlaneGeometry(LX, 0.5), seamM); m.position.set(x0 + LX / 2, y0 + q * st, 0.02); scene.add(m); }
+  const covered = new Set();
+  for (const p of D.pieces) if (p[2] === 0) for (let a = 0; a < p[3]; a++) for (let b = 0; b < p[4]; b++) covered.add((p[0] + a) + ',' + (p[1] + b));
+  const black = new THREE.MeshStandardMaterial({color: 0x1D1D1F, roughness: 0.28});
+  for (const [i, j, a, b] of D.mosaic) {
+    for (let q = 0; q < a; q++) for (let r = 0; r < b; r++) covered.add((i + q) + ',' + (j + r));
+    const m = new THREE.Mesh(new RoundedBoxGeometry(a * st - 0.25, b * st - 0.25, pl - 0.15, 2, 0.45), black);
+    m.position.set(o[0] + (i + a / 2) * st, o[1] + (j + b / 2) * st, pl / 2); m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
+  for (const [i, j] of D.round) {
+    covered.add(i + ',' + j);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(3.9, 3.9, pl - 0.15, 32), black);
+    m.rotation.x = Math.PI / 2; m.position.set(o[0] + (i + 0.5) * st, o[1] + (j + 0.5) * st, pl / 2); m.castShadow = true; scene.add(m);
+  }
+  const free = [];
+  for (let i = B.i0; i < B.i0 + NI; i++) for (let j = B.j0; j < B.j0 + NJ; j++) if (!covered.has(i + ',' + j)) free.push([i, j]);
+  const sg = new THREE.CylinderGeometry(2.4, 2.4, 1.7, 20); sg.rotateX(Math.PI / 2);
+  const studs = new THREE.InstancedMesh(sg, white, free.length);
+  free.forEach(([i, j], n) => { dummy.position.set(o[0] + (i + 0.5) * st, o[1] + (j + 0.5) * st, 0.85); dummy.updateMatrix(); studs.setMatrixAt(n, dummy.matrix); });
+  studs.castShadow = studs.receiveShadow = true; scene.add(studs);
+}
+// ---------- pencils: 2x2 round bricks on an axle
+const silver = new THREE.MeshStandardMaterial({color: 0xA5A9B4, metalness: 0.6, roughness: 0.35});
+const dark = new THREE.MeshStandardMaterial({color: 0x3A3A3A, metalness: 0.3, roughness: 0.5});
+const lead = new THREE.MeshStandardMaterial({color: 0x1B1B1B, roughness: 0.6});
+const rb = new THREE.CylinderGeometry(7.9, 7.9, 9.6 - 0.25, 40);
+for (const pen of D.pencils) {
+  const grp = new THREE.Group();
+  const n = Math.round(pen.len / 9.6);
+  for (let s = 0; s < n; s++) {
+    const isBand = (s === n - 4 || s === n - 3 || s === 6);
+    const m = new THREE.Mesh(rb, isBand ? dark : silver);
+    m.position.y = 9.6 * (s + 0.5) + 16; m.castShadow = m.receiveShadow = true; grp.add(m);
+  }
+  const cone = new THREE.Mesh(new THREE.CylinderGeometry(7.9, 2.0, 14, 40), silver); cone.position.y = 9; cone.castShadow = true; grp.add(cone);
+  const tipm = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 0.6, 4, 16), lead); tipm.position.y = 0; grp.add(tipm);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 6, 32), dark); cap.position.y = 16 + 9.6 * n + 3; grp.add(cap);
+  // orient: local +y along pen.dir, tip at origin
+  grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...pen.dir));
+  grp.position.set(pen.tip[0], pen.tip[1], (pen.tip[2] || 0) + 2);
+  scene.add(grp);
+}
+
+// ---------- thumbtacks at the paper corners
+for (const [u, v] of (D.base ? [] : [[-1, -1], [1, -1], [1, 1], [-1, 1]])) {
+  const d = side / 2 - 30, x = P.center[0] + (u * d) * ca - (v * d) * sa, y = P.center[1] + (u * d) * sa + (v * d) * ca;
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(7.9, 7.9, 3.2, 40), silver);
+  t.rotation.x = Math.PI / 2; t.position.set(x, y, 1.6); t.castShadow = true; scene.add(t);
+}
+
+// ---------- light
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8478, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+sun.position.set(900, 500, 1500); sun.target.position.set(0, 0, 0);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, {left: -900, right: 900, top: 900, bottom: -900, near: 10, far: 4000});
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6; sun.shadow.radius = 4;
+scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight(0xfff4e8, 0.5); fill.position.set(-800, -600, 900); scene.add(fill);
+
+// ---------- camera
+const views = {
+  top:   {pos: [0, -330, 1750], look: [0, 0, 0], fov: 30},
+  low:   {pos: [-150, -1250, 700], look: [0, 0, 40], fov: 32},
+  side:  {pos: [1150, -700, 560], look: [0, 0, 40], fov: 32},
+  upper: {pos: [-260, -380, 330], look: [-120, 110, 30], fov: 40},
+  lower: {pos: [760, 120, 420], look: [130, -90, 20], fov: 40},
+};
+const V = Q.get('pos') ? {pos: Q.get('pos').split(',').map(Number), look: Q.get('look').split(',').map(Number), fov: +(Q.get('fov') || 35)}
+                     : views[Q.get('view') || 'top'];
+const cam = new THREE.PerspectiveCamera(V.fov, W / H, 5, 10000);
+cam.up.set(0, 0, 1); cam.position.set(...V.pos); cam.lookAt(...V.look);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, cam));
+const ao = new GTAOPass(scene, cam, W, H); ao.output = GTAOPass.OUTPUT.Default;
+ao.updateGtaoMaterial({radius: 14, distanceExponent: 1.5, thickness: 2, scale: 1.2, samples: 16});
+composer.addPass(ao);
+composer.addPass(new OutputPass());
+composer.render();
+window.DONE = true;
+</script></body></html>

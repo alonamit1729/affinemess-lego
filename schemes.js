@@ -31,6 +31,10 @@
       { id: "classic", name: "Azure, orange curve", style: "true", colors: [["#36aebf", "medium azure"], null, WHITE, null, ["#fe8a18", "orange"]] },
       { id: "white-blue-red", name: "White, blue rim, red curve", style: "true", colors: [WHITE, null, ["#0055bf", "blue"], null, RED] },
     ],
+    "drawing-hands": [   // Drawing Hands (2026-12-23): 0 skin, 1 sleeves, 2 dark support fill (the shadow under the palms),
+                         // 3 pillars inside the hollow hands, 4 the drawing (black tiles on the white baseplates)
+      { id: "classic", name: "Nougat hands, white sleeves", style: "true", colors: [["#f6d7b3", "light nougat"], WHITE, DBG, ["#a0a5a9", "light bluish grey"], BLACK] },
+    ],
     penrose: [   // Penrose stairs (2026-12-01): 0 walls, 1 parapet, 2 trim (plinth and string course), 3 windows, 4 door,
                  // 5-12 the stair treads, three steps per role, from the lowest step up
       { id: "classic", name: "Tan and white", style: "true", colors: [TAN, TAN, ["#958a73", "dark tan"], BLACK, ["#582a12", "reddish brown"], WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE] },

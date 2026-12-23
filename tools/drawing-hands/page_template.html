@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<!-- am-license v1
+  © 2026 Alon Amit · affine·mess · https://affinemess.com
+  Text, figures and mathematical content: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+  (CC BY-NC-SA 4.0), https://creativecommons.org/licenses/by-nc-sa/4.0/
+  Code (HTML, CSS, JavaScript): MIT License, https://github.com/alonamit1729/affinemess-lego/blob/main/LICENSE
+  Libraries loaded by this page keep their own licenses.
+  Credit as: Alon Amit, affinemess.com
+am-license v1 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing hands in Lego: instructions · affine·mess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..500,0..100&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  /* An instruction booklet: pale blue-grey page, white panels, brick red for new parts. */
+  --page: #dfe7ee;
+  --panel: #ffffff;
+  --ink: #1d2730;
+  --muted: #5b6875;
+  --red: #c91a09;
+  --grey: #6c6e68;
+  --line: #c3cfd9;
+  --callout: #f4f7fa;
+  --new-top: #f7ce1e;
+  --new-below: #1e8fe6;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; }
+header { position: sticky; top: 0; z-index: 5; background: var(--ink); color: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+header h1 { font-family: var(--display); font-weight: 800; font-size: 17px; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+header .sub { color: #b9c6d2; font-size: 13px; }
+.colours { font-size: 12px; display: inline-flex; align-items: center; gap: 8px; }
+.colours select { font: inherit; font-size: 12px; padding: 6px 8px; border-radius: 4px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.nav { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; background: #fff; color: var(--ink); }
+button:hover { background: #e8eef3; }
+button:focus-visible, input:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+button.primary { background: var(--red); color: #fff; }
+button.primary:hover { background: #a91606; }
+button:disabled { opacity: .4; cursor: default; }
+.slider { padding: 10px 16px 0; display: flex; gap: 12px; align-items: center; max-width: 1240px; margin: 0 auto; }
+.slider input { flex: 1; accent-color: var(--red); }
+.slider .pct { font-family: var(--mono); font-size: 13px; color: var(--muted); min-width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+main { max-width: 1240px; margin: 0 auto; padding: 12px 16px 40px; display: grid; gap: 14px; }
+.panel { background: var(--panel); border-radius: 10px; border: 1px solid var(--line); }
+.stephead { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: flex-end; padding: 14px 18px; }
+.stepnum { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: .9; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stepnum small { font-size: 18px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+.parts { display: flex; gap: 10px; flex-wrap: wrap; }
+.part { display: flex; align-items: center; gap: 8px; background: var(--callout); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.part svg { flex: none; }
+.part .pz { font: 12px "IBM Plex Mono", monospace; color: var(--muted); font-weight: 400; }
+.views { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; }
+@media (max-width: 860px) { .views { grid-template-columns: 1fr; } .stepnum { font-size: 44px; } }
+.view { padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.view h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 2px 4px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.view h2 button { text-transform: none; letter-spacing: 0; font-size: 13px; padding: 4px 10px; background: var(--callout); border: 1px solid var(--line); }
+.view img { width: 100%; height: auto; border-radius: 6px; display: block; aspect-ratio: 5 / 4; object-fit: contain; background: #eeeae2; }
+.mapwrap { overflow-x: auto; border-radius: 6px; background: #f7f9fb; }
+.mapwrap svg { display: block; width: 100%; height: auto; }
+.mapwrap.zoom svg { width: 260%; }
+#shot, #below { cursor: zoom-in; }
+#lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(20, 16, 10, 0.88); overflow: auto; cursor: zoom-out; display: none; }
+#lightbox.open { display: block; }
+#lightbox img { display: block; max-width: none; margin: auto; }
+.front { text-align: center; font-size: 12px; color: var(--muted); }
+.info { font-family: var(--mono); font-size: 13px; color: var(--ink); min-height: 1.4em; padding: 0 4px; }
+.todo { padding: 14px 18px; display: grid; gap: 10px; }
+.todo h3 { margin: 0; font-size: 18px; font-family: var(--display); }
+.todo p { margin: 0; max-width: 70ch; }
+.seq { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 14px; }
+.seq li { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.badge { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #f2b705; color: var(--ink); font-weight: 800; font-size: 13px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.badge.up { background: #2c7be5; color: #fff; }
+.ptiles { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 0; }
+.ptile { display: grid; justify-items: center; gap: 4px; font: 12px/1.2 "IBM Plex Mono", monospace; color: var(--muted); }
+.ptile.rep { align-content: center; max-width: 150px; text-align: center; padding: 6px 10px; border: 1px dashed var(--line); border-radius: 4px; }
+.ptile.rep b { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 22px; height: 12px; border-radius: 2px; display: inline-block; }
+/* intro */
+.intro { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 14px; }
+@media (max-width: 860px) { .intro { grid-template-columns: 1fr; } }
+.intro .panel { padding: 18px; }
+.intro img { width: 100%; border-radius: 6px; display: block; }
+.intro h2 { font-family: var(--display); font-weight: 800; font-size: 26px; margin: 0 0 8px; text-wrap: balance; }
+.intro h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 18px 0 6px; }
+.intro p, .intro li { max-width: 65ch; }
+.intro ul, .intro ol { padding-left: 20px; margin: 6px 0; display: grid; gap: 4px; }
+.bom { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.bom td { padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.bom td:last-child { text-align: right; font-weight: 800; font-size: 18px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
+.fact { background: var(--callout); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.fact b { display: block; font-size: 19px; white-space: nowrap; font-family: var(--display); font-variant-numeric: tabular-nums; }
+.fact span { font-size: 12px; color: var(--muted); }
+.hidden { display: none !important; }
+@media (prefers-reduced-motion: no-preference) { .view img { transition: opacity .15s; } }
+
+/* ---- affine-mess frame (am-kit tokens); everything below the bar keeps its own imagery ---- */
+:root { --page:#F2EBD9; --panel:#FBF6E8; --ink:#1E1810; --muted:#5C5142; --line:#D4C9AC; --callout:#FFFAEC;
+        --am-line:#B8AB8A; --am-faint:#8A7D66; --am-accent:#B85820; --am-accent-deep:#8A3F12;
+        --display:'Fraunces', Georgia, 'Times New Roman', serif; --body:'Fraunces', Georgia, serif;
+        --mono:'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; }
+html, body { overscroll-behavior: contain; }
+body { font-weight:380; font-variation-settings:"opsz" 14, "SOFT" 50; -webkit-font-smoothing:antialiased; }
+header { background:var(--panel); color:var(--ink); border-bottom:1px solid var(--am-line); padding:10px 14px; }
+header h1 { font-family:var(--display); font-style:italic; font-weight:400; font-size:20px; font-variation-settings:"opsz" 144, "SOFT" 80; }
+header .sub { font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; color:var(--am-faint); }
+button, .am-link { font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:400;
+         color:var(--muted); background:transparent; border:1px solid var(--am-line); border-radius:3px; padding:8px 11px;
+         cursor:pointer; white-space:nowrap; text-decoration:none; display:inline-block; transition:color .2s, border-color .2s, background .2s; }
+button:hover, .am-link:hover, button:focus-visible, .am-link:focus-visible { color:var(--am-accent); border-color:var(--am-accent); background:#FFFAEC; outline:none; }
+button.primary { color:var(--panel); background:var(--ink); border-color:var(--ink); }
+button.primary:hover { color:var(--panel); background:var(--am-accent-deep); border-color:var(--am-accent-deep); }
+button:disabled { opacity:.4; }
+.slider input { accent-color:var(--am-accent); }
+.slider label, .slider .pct { font-family:var(--mono); }
+.panel { border-color:var(--line); border-radius:4px; }
+.stepnum { font-family:var(--display); font-weight:500; font-variation-settings:"opsz" 144, "SOFT" 30; }
+.stepnum small { font-family:var(--mono); font-size:12px; font-weight:400; letter-spacing:.06em; color:var(--am-faint); }
+.view h2, .intro h3 { font-family:var(--mono); font-weight:400; font-size:10px; letter-spacing:.14em; color:var(--am-faint); }
+.view h2 button { font-size:10px; padding:4px 8px; text-transform:uppercase; }
+.intro h2, .todo h3 { font-family:var(--display); font-style:italic; font-weight:400; font-variation-settings:"opsz" 144, "SOFT" 80; }
+.part, .fact { border-color:var(--line); background:#FFFAEC; }
+.fact b { font-family:var(--display); font-weight:500; }
+.info { font-family:var(--mono); }
+.am-home { display:none; white-space:nowrap; text-decoration:none; color:var(--ink); font-family:var(--display); font-weight:500; font-size:17px;
+           font-variation-settings:"opsz" 144, "SOFT" 30; padding-right:12px; border-right:1px solid var(--line); }
+.am-home .sep { color:var(--am-accent); font-style:italic; font-weight:400; margin:0 .12em; }
+html.am-standalone .am-home { display:inline-block; }
+
+/* ?view=full: the step pages on their own, filling the window (opened in a new tab by "Full screen ↗"); there the
+   same button switches the browser's own full-screen mode. Narrow screens keep the normal scrolling layout. */
+html.fullview .am-home, html.fullview header .colours { display:none !important; }
+@media (min-width: 861px) {
+  html.fullview body { height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+  html.fullview header { position:static; flex:none; }
+  html.fullview .slider { max-width:none; width:100%; flex:none; }
+  html.fullview main { flex:1; min-height:0; max-width:none; width:100%; padding:8px 16px 12px; display:flex; flex-direction:column; overflow:auto; }
+  html.fullview #stepView:not(.hidden) { display:flex !important; flex-direction:column; flex:1; min-height:0; gap:10px !important; }
+  html.fullview #todo { display:none; }
+  html.fullview .stephead { flex:none; padding:8px 14px; }
+  html.fullview .stepnum { font-size:40px; }
+  html.fullview .views { flex:1; min-height:0; grid-template-rows:minmax(0, 1fr); }
+  html.fullview .view { min-height:0; }
+  html.fullview #shot, html.fullview #below { flex:1 1 0; min-height:0; height:0; aspect-ratio:auto; object-fit:contain; }
+  html.fullview #belowwrap:not(.hidden) { flex:0 1 38%; min-height:0; display:flex !important; flex-direction:column; }
+  html.fullview .mapwrap { flex:1 1 0; min-height:0; overflow:auto; }
+  html.fullview .mapwrap:not(.zoom) > svg { width:100%; height:100%; }
+}
+
+#info button { font-size:10px; padding:2px 7px; margin-left:4px; vertical-align:1px; }
+
+.slider .track { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.slider .track input { width: 100%; margin: 0; }
+#prog { height: 5px; border-radius: 3px; margin: 0 7px; }
+#resume { font-size: 10px; padding: 4px 8px; }
+.layerdone .act { display: flex; align-items: center; gap: 8px; padding-right: 8px; border-right: 1px solid var(--line); }
+.layerdone .act:last-child { padding-right: 0; border-right: 0; }
+.layerdone { margin-left: auto; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; }
+.layerdone .done { color: #B85820; font-weight: 600; }
+.layerdone button { font-size: 10px; padding: 4px 8px; }
+
+.bom .spare { display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 400; color: var(--muted); letter-spacing: .02em; }
+.ordering { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<script>(function(){try{if(window.top===window)document.documentElement.classList.add('am-standalone');}catch(_){}})();</script>
+<header>
+  <a class="am-home" href="https://affinemess.com/#applets/lego-models" target="_top">affine<span class="sep">·</span>mess</a>
+  <a class="am-link" href="../">Contents</a>
+  <div>
+    <h1>Drawing Hands</h1>
+    <div class="sub">__NPIECES__ plates and tiles · __NSTEPS__ steps</div>
+  </div>
+  <label class="sub colours">Colours <select id="scheme" aria-label="Colour scheme"></select></label>
+  <div class="nav">
+    <button id="fullview" title="Open the steps on their own in a new tab, filling the screen">Full screen ↗</button>
+    <button id="prev" aria-label="Previous step">◀ Back</button>
+    <button id="next" class="primary" aria-label="Next step">Next ▶</button>
+  </div>
+</header>
+<div class="slider">
+  <label for="range" class="sub" style="color:var(--muted);font-size:13px">Step</label>
+  <div class="track"><input id="range" type="range" min="0" max="1" value="0"><div id="prog" aria-hidden="true"></div></div>
+  <span class="pct" id="pct"></span>
+  <button id="resume" type="button" hidden title="Go to the first step not yet done">Resume ▶</button>
+</div>
+
+<main>
+  <section id="introView" class="intro">
+    <div class="panel">
+      <img src="../img/render-drawing-hands.webp" id="cover" alt="Finished model: two Lego hands rising from white baseplates, each holding a pencil and drawing the other's sleeve">
+    </div>
+    <div class="panel">
+      <h2>Before you start</h2>
+      <p id="note" hidden></p>
+      <p>Two hands rise from a sheet of white baseplates, each holding a pencil and drawing the other's sleeve: a Lego take on M. C. Escher's lithograph <i>Drawing Hands</i> (1948). The hands come from our own 3D model, at one and a half times life size; the flat parts of the sleeves are drawn in black tiles.</p>
+      <p>The hands are hollow and built from plates, one plate layer per step, with tiles wherever a surface shows from above. Their walls are two studs thick, and <span data-cn="3">light bluish grey</span> 2×2 pillars inside hold up the roofs; <span data-cn="2">dark bluish grey</span> plates fill the shadow under the palms and prop up the fingertips. Every piece clips onto a piece already there when it goes on, and the whole model is one connected piece.</p>
+      <h3>Parts</h3>
+      <table class="bom" id="bom">
+        <tr class="static"><td>32×32 baseplate, white</td><td>6</td></tr>
+        <tr class="static"><td>Pencils (two): 2×2 round bricks with axle hole, flat silver / dark bluish grey<span class="spare">the pencils' parts, step __NSTEPS__</span></td><td>54 / 6</td></tr>
+        <tr class="static"><td>Pencil points: cone 2×2×2, flat silver / cone 1×1, black</td><td>2 / 2</td></tr>
+        <tr class="static"><td>Pencil tops: 2×2 round tile, dark bluish grey</td><td>2</td></tr>
+        <tr class="static"><td>Technic axles through the pencils (about 35 studs each: two 12s and a 10)</td><td>6</td></tr>
+      </table>
+      <p class="ordering"><b>Ordering the pieces.</b> Order a few spares: the smaller number on each line adds about 5% (at least 2), since a plate or two always goes missing. Ask for the small sizes, such as the 1×1s, to come in bags of their own, and keep plates and tiles apart: a tile is a plate without studs, and the two are easy to mix up. Shops may cap the number of pieces per order (LEGO's own shop did, at 999), so a model this size can take several orders. Sorting the pieces by size and colour before you start makes every step quicker.</p>
+      <div class="facts">
+        <div class="fact"><b>77 × 51 cm</b><span>footprint</span></div>
+        <div class="fact"><b>25 cm</b><span>height, with the pencils (the hands: 11 cm)</span></div>
+        <div class="fact"><b>__WEIGHT__</b><span>weight</span></div>
+        <div class="fact"><b>__NSTEPS__</b><span>steps</span></div>
+      </div>
+      <h3>Set up</h3>
+      <ol>
+        <li>Lay the baseplates edge to edge, 3 across and 2 deep (96 × 64 studs), on a table where the model can stay. The map's column and row numbers count studs from the far-left corner as seen from the front, and the darker lines on the map, every 32 studs, are the seams between baseplates.</li>
+        <li>The black tiles of the drawing and the bottom layers of the hands cross the seams and hold the baseplates together; until they're on, take care not to nudge the plates apart.</li>
+      </ol>
+      <h3>Reading a step</h3>
+      <ul>
+        <li>Each step builds one layer of plates. In the picture, new pieces have <b>bold outlines and full colour</b>; earlier layers are faded.</li>
+        <li><b>Plates and tiles.</b> Where nothing goes on top, a piece is a tile (smooth, no studs), so the hands' skin is smooth. On the map and in the parts lists, tiles are drawn without studs.</li>
+        <li><b>Pressed on from below.</b> A few plates have nothing under them: they sit over the hollow inside a hand, or under a fingertip. Each is listed with the layer above it, where the map shows it as a <span style="color:#0b5ea8;font-weight:600">blue dashed outline</span>: press it onto the underside of the new plate it sits under, then put that plate on.</li>
+        <li>Faint outlines on the map show the neighbouring layer, for lining things up. Tap a piece on the map once you've placed it: it takes the colour of the pieces already in place and gets a check mark, and the line under the map counts how many are done, so you can find your place after looking away. The marks stay on this device. When every piece of a layer is marked, or you press <b>Mark step done</b> (it marks them all), the layer counts as done: the strip under the step slider fills in, and <b>Resume</b> takes you to the first step not yet done.</li>
+      </ul>
+      <p style="margin-top:14px"><button class="primary" id="begin-btn">Start with step 1 ▶</button></p>
+    </div>
+  </section>
+
+  <section id="stepView" class="hidden" style="display:grid;gap:14px">
+    <div class="panel stephead">
+      <div class="stepnum" id="stepnum">1<small>/ 85</small></div>
+      <div class="parts" id="parts"></div>
+      <div class="layerdone" id="layerdone"></div>
+    </div>
+    <div class="views">
+      <div class="panel view">
+        <h2 id="shottitle">Model after this step</h2>
+        <img id="shot" alt="Model after this step" width="1600" height="1280">
+        <div id="belowwrap" class="hidden" style="display:grid;gap:6px">
+          <h2>View from underneath</h2>
+          <img id="below" alt="View from underneath, showing where the bricks pressed on from below go" width="1600" height="1280">
+        </div>
+      </div>
+      <div class="panel view">
+        <h2><span id="maptitle">Layer map</span><button id="zoom" aria-pressed="false">Zoom</button></h2>
+        <div class="mapwrap" id="mapwrap"></div>
+        <div class="front">▼ Front: the side the model photo is taken from</div>
+        <div class="info" id="info"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+    <div class="panel todo" id="todo"></div>
+  </section>
+</main>
+
+<script src="../schemes.js"></script>
+<script>
+const DATA = __DATA__;
+const N = DATA.nsteps, COLS = DATA.cols, ROWS = DATA.rows;
+const MW = ROWS, MH = COLS;   // map: up = +x, right = -y (the camera looks along +x)
+// brick: [i, j, k, o, pillar, step, fromBelow, part]  (part 0 = the main layer of the step)
+// brick[8] is its colour role: 0 band, 2 rim, 3 pillar (see schemes.js)
+const bricks = DATA.bricks.map((b, n) => ({ i: b[0], j: b[1], k: b[2], o: b[3], p: b[4], s: b[5], up: b[6], q: b[7], c: b[8], n }));
+// brick sizes: o indexes DATA.types ([w, h] in grid units: studs for stud models, 2-stud cells otherwise)
+const TY = DATA.types || [[2, 1], [1, 2], [1, 1]], GU = DATA.unit === "stud" ? 1 : 2;
+// types are [w, h, tile]: a tile (1) is a plate without studs
+bricks.forEach(b => { b.w = TY[b.o][0] * GU; b.h = TY[b.o][1] * GU; b.size = `${Math.min(b.w, b.h)}×${Math.max(b.w, b.h)}`;
+  b.t = TY[b.o][2] || 0; b.part = `${b.size} ${b.t ? "tile" : "plate"}`; });
+const dimsOf = z => z.split(" ")[0].split("×").map(Number), isTile = z => / tile$/.test(z);
+const SIZES = [...new Set(bricks.map(b => b.part))].sort((a, b) => { const [a1, a2] = dimsOf(a), [b1, b2] = dimsOf(b); return isTile(a) - isTile(b) || b1 * b2 - a1 * a2 || b1 - a1; });
+const SEAM = DATA.seam || 48;
+const LS = LEGO_SCHEMES; let SC;
+// a brick's colour in the current scheme (by role, or brick by brick for the artistic schemes)
+const bhex = b => LS.colorOf(SC, b.n, b.c)[0], bname = b => LS.colorOf(SC, b.n, b.c)[1];
+const trueStyle = () => SC.style === "true";
+const fadeOf = h => (LS.light(h) ? "#f4f4f2" : LS.mix(h, "#ffffff", 0.62));
+const fadeEdge = h => (LS.light(h) ? "#b5b5b2" : LS.mix(fadeOf(h), "#000000", 0.22));
+const PLAN = DATA.plan;
+// Pages, in build order. kind "pillar": build a pillar on its own; "piece": one layer of a sub-build (built on the
+// table, then lowered onto the model); "main": one layer of the model, plus standing pillars and lowering sub-builds.
+const pages = [];
+const B_ = n => bricks[n];
+function piecePages(pc, s, parent) {
+  pc.parent = parent;
+  pc.subs.forEach(sb => piecePages(sb, s, pc));
+  pc.layers.forEach((L, li) => pages.push({ kind: "piece", pc, li, s, layer: pc.bottom + li, items: L.map(B_),
+    attach: pc.subs.filter(sb => sb.attach === pc.bottom + li) }));
+}
+function pieceBricks(pc) { return pc.layers.flat().concat(...pc.subs.map(pieceBricks)); }
+PLAN.steps.forEach(st => {
+  const pls = PLAN.pillars.filter(p => p.place === st.step);
+  pls.forEach(p => pages.push({ kind: "pillar", pl: p, s: st.step, items: p.layers.flat().map(B_) }));
+  st.pieces.forEach(pc => piecePages(pc, st.step, null));
+  pls.forEach(p => pages.push({ kind: "stand", pl: p, s: st.step, layer: Math.max(0, st.step - 1) /* map: the top layer so far, where the pillar meets the strip */, items: [] }));
+  st.pieces.forEach(pc => pages.push({ kind: "attach", pc, s: st.step, layer: st.step, items: [] }));
+  pages.push({ kind: "main", s: st.step, layer: st.layer, items: st.singles.map(B_) });
+});
+pages.forEach((p, idx) => p.idx = idx);
+// the page at which each brick becomes part of the model
+const placedPg = new Array(bricks.length).fill(1e9);
+pages.forEach(p => {
+  if (p.kind === "stand") p.pl.layers.flat().forEach(n => placedPg[n] = p.idx);
+  if (p.kind === "attach") pieceBricks(p.pc).forEach(n => placedPg[n] = p.idx);
+  if (p.kind === "main") p.items.forEach(b => placedPg[b.n] = p.idx);
+});
+const cum = []; let acc = 0; pages.forEach(p => { if (p.kind !== "main" || true) acc += p.items.length; cum.push(acc); });
+const pieceName = pc => pc.name;
+
+function rect(b) { // map coords in studs, rotated 180° so the front (camera side) is at the bottom
+  const w = b.w, h = b.h;
+  return { x: ROWS - b.j * GU - h, y: COLS - b.i * GU - w, w: h, h: w };
+}
+// map colours: bricks already placed in their own colour, the layer you build against dashed, new bricks yellow / blue
+// (true-colour schemes: new bricks in their own colour, bricks already placed faded, as in their step pictures)
+const STYLE = {
+  ref:  { col: h => ["none", trueStyle() ? fadeEdge(h) : LS.light(h) ? "#b5b5b2" : LS.mix(h, "#ffffff", 0.55)], dash: true, studs: false },
+  old:  { col: h => (trueStyle() ? [fadeOf(h), fadeEdge(h)] : [h, LS.edge(h)]), dash: false, studs: true },
+  top:  { col: h => (trueStyle() ? [h, LS.edge(h)] : ["#f7ce1e", "#5c4a00"]), dash: false, studs: true },
+  below:{ col: h => ["rgba(30,143,230,.30)", "#0b5ea8"], dash: true, studs: false },   // pressed onto the underside of a new plate
+  attach:{ col: h => (trueStyle() ? [h, RING_PIECE] : ["#a97fe0", "#3c2366"]), dash: false, studs: true },   // a sub-build: purple (or, in true colours, a purple outline)
+  hang: { col: h => ["none", "#2a1250"], dash: true, studs: false },
+};
+let current = [];
+function brickSVG(b, kind, ring) {
+  const r = rect(b), st = STYLE[kind], [fill, stroke] = st.col(bhex(b));
+  current.push({ b, kind }); const idx = current.length - 1;
+  let s = `<g data-idx="${idx}" style="cursor:pointer">`;
+  if (ring) s += `<rect x="${r.x - 0.35}" y="${r.y - 0.35}" width="${r.w + 0.7}" height="${r.h + 0.7}" rx="0.6" fill="none" stroke="${ring}" stroke-width="0.45"/>`;
+  s += `<rect x="${r.x + 0.06}" y="${r.y + 0.06}" width="${r.w - 0.12}" height="${r.h - 0.12}" rx="0.25" fill="${fill}" stroke="${stroke}" stroke-width="${st.dash ? 0.16 : 0.14}" ${st.dash ? 'stroke-dasharray="0.5 0.35"' : ""}/>`;
+  if ((kind === "top" || kind === "below") && PLACED.has(b.n)) {   // marked as placed: drawn like the bricks already in place, with a check mark
+    const [pf, ps] = STYLE.old.col(bhex(b)), cx = r.x + r.w / 2, cy = r.y + r.h / 2, q = Math.min(r.w, r.h) * 0.32;
+    return s + `<rect x="${r.x + 0.06}" y="${r.y + 0.06}" width="${r.w - 0.12}" height="${r.h - 0.12}" rx="0.25" fill="${pf}" stroke="${ps}" stroke-width="0.14"/>` +
+      `<path d="M${cx - q} ${cy}L${cx - q * 0.25} ${cy + q * 0.75}L${cx + q} ${cy - q * 0.75}" fill="none" stroke="${LS.light(pf) ? "#1e1810" : "#ffffff"}" stroke-width="${Math.max(0.2, q * 0.3)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  }
+  if (st.studs && !b.t) for (let a = 0; a < r.w; a++) for (let c = 0; c < r.h; c++)
+    s += `<circle cx="${r.x + a + 0.5}" cy="${r.y + c + 0.5}" r="0.3" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="0.07"/>`;
+  return s + "</g>";
+}
+const RING_PIECE = "#7a3fc0", RING_PILLAR = "#1e1810";
+function gridSVG(x0, y0, x1, y1, step) {
+  // background, grid, seams and coordinates for the window [x0,x1] x [y0,y1] (studs)
+  let s = `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="url(#stud)" stroke="#c3cfd9" stroke-width="0.15"/>`;
+  const f = v => Math.ceil(v / step) * step;
+  for (let x = f(x0); x <= x1; x += step) s += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#c3cfd9" stroke-width="0.12"/>`;
+  for (let y = f(y0); y <= y1; y += step) s += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#c3cfd9" stroke-width="0.12"/>`;
+  for (let x = SEAM; x < MW; x += SEAM) if (x > x0 && x < x1) s += `<line x1="${x}" y1="${y0 - 0.6}" x2="${x}" y2="${y1 + 0.6}" stroke="#6f8aa3" stroke-width="0.42"/>`;
+  for (let y = SEAM; y < MH; y += SEAM) if (y > y0 && y < y1) s += `<line x1="${x0 - 0.6}" y1="${y}" x2="${x1 + 0.6}" y2="${y}" stroke="#6f8aa3" stroke-width="0.42"/>`;
+  const fs = step === 8 ? 1.7 : 0.8;
+  for (let x = f(x0); x <= x1; x += step) s += `<text x="${x}" y="${y0 - fs * 0.7}" font-size="${fs}" text-anchor="middle" fill="#5b6875" font-family="IBM Plex Mono, monospace"${x && x % SEAM === 0 ? ' font-weight="700"' : ""}>${x}</text>`;
+  for (let y = f(y0); y <= y1; y += step) s += `<text x="${x0 - fs * 0.7}" y="${y + fs * 0.35}" font-size="${fs}" text-anchor="end" fill="#5b6875" font-family="IBM Plex Mono, monospace"${y && y % SEAM === 0 ? ' font-weight="700"' : ""}>${y}</text>`;
+  return s;
+}
+function svgOpen(x0, y0, x1, y1, label) {
+  const pad = (x1 - x0) > 40 ? 4 : 2.6;
+  return `<svg viewBox="${x0 - pad} ${y0 - pad} ${x1 - x0 + pad * 2} ${y1 - y0 + pad * 2}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">` +
+    `<defs><pattern id="stud" width="1" height="1" patternUnits="userSpaceOnUse"><circle cx=".5" cy=".5" r=".22" fill="#dde4ea"/></pattern></defs>`;
+}
+function bbox(list, m) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  list.forEach(b => { const r = rect(b); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); });
+  return [Math.max(0, Math.floor((x0 - m) / 2) * 2), Math.max(0, Math.floor((y0 - m) / 2) * 2), Math.min(MW, Math.ceil((x1 + m) / 2) * 2), Math.min(MH, Math.ceil((y1 + m) / 2) * 2)];
+}
+
+// support dots: every stud of this layer that rests on the layer below gets a small dot (in its brick's outline
+// colour, so it shows on any brick colour); a stud without a dot hangs over air or over a gap
+function supportDots(belowList, hereList) {
+  const below = new Set(), key = (x, y) => x + "," + y;
+  belowList.forEach(b => { const r = rect(b); for (let a = 0; a < r.w; a++) for (let c = 0; c < r.h; c++) below.add(key(r.x + a, r.y + c)); });
+  let s = "";
+  hereList.forEach(([b, kind]) => { const r = rect(b), stroke = STYLE[kind].col(bhex(b))[1];
+    for (let a = 0; a < r.w; a++) for (let c = 0; c < r.h; c++) if (below.has(key(r.x + a, r.y + c)))
+      s += `<circle cx="${r.x + a + 0.5}" cy="${r.y + c + 0.5}" r="0.13" fill="${stroke}" opacity="0.7" pointer-events="none"/>`; });
+  return s;
+}
+function mapSVG(pg) {
+  current = [];
+  const L = pg.layer;
+  if (pg.kind === "main" || pg.kind === "attach" || pg.kind === "stand") {
+    let s = svgOpen(0, 0, MW, MH, `Top-down map of layer ${L + 1}`) + gridSVG(0, 0, MW, MH, 8);
+    bricks.filter(b => b.k === L - 1 && placedPg[b.n] < pg.idx).forEach(b => s += brickSVG(b, "ref"));
+    bricks.filter(b => b.k === L && placedPg[b.n] < pg.idx).forEach(b => s += brickSVG(b, "old"));
+    if (pg.kind === "stand") pg.pl.layers.flat().map(B_).filter(b => b.k === L).forEach(b => s += brickSVG(b, "old", RING_PILLAR));
+    if (pg.kind === "attach") pieceBricks(pg.pc).map(B_).filter(b => b.k === L).forEach(b => s += brickSVG(b, "attach"));
+    // a sub-build's lower bricks, hanging below this layer: dashed outlines drawn over everything, so its shape and turn are clear
+    if (pg.kind === "attach") pieceBricks(pg.pc).map(B_).filter(b => b.k < L).forEach(b => s += brickSVG(b, "hang"));
+    pg.items.filter(b => !b.up).forEach(b => s += brickSVG(b, "top"));
+    pg.items.filter(b => b.up).forEach(b => s += brickSVG(b, "below"));
+    if (pg.s === N - 1) s += pencilRings();
+    if (L > 0) s += supportDots(bricks.filter(b => b.k === L - 1), current.filter(c => c.b.k === L && STYLE[c.kind].studs).map(c => [c.b, c.kind]));
+    return s + "</svg>";
+  }
+  if (pg.kind === "piece") {
+    const all = pieceBricks(pg.pc).map(B_), [x0, y0, x1, y1] = bbox(all, 3);
+    let s = svgOpen(x0, y0, x1, y1, `Map of sub-build ${pg.pc.name}, layer ${L + 1}`) + gridSVG(x0, y0, x1, y1, 2);
+    const done = new Set(pg.pc.layers.slice(0, pg.li).flat().concat(...pg.pc.subs.filter(sb => sb.attach < L).map(pieceBricks)));
+    all.filter(b => b.k === L - 1 && done.has(b.n)).forEach(b => s += brickSVG(b, "ref"));
+    pg.attach.forEach(sb => pieceBricks(sb).map(B_).filter(b => b.k === L).forEach(b => s += brickSVG(b, "attach")));
+    pg.items.forEach(b => s += brickSVG(b, "top"));
+    if (pg.li > 0) s += supportDots(all.filter(b => b.k === L - 1 && done.has(b.n)), current.filter(c => c.b.k === L && STYLE[c.kind].studs).map(c => [c.b, c.kind]));
+    return s + "</svg>";
+  }
+  return "";
+}
+// the last step: where each pencil's point rests on the baseplate
+function pencilRings() {
+  return (DATA.pencils || []).map(p => { const x = ROWS - p.tip[1], y = COLS - p.tip[0];
+    return `<circle cx="${x}" cy="${y}" r="1.6" fill="none" stroke="#c91a09" stroke-width="0.4"/><circle cx="${x}" cy="${y}" r="0.35" fill="#c91a09"/>`; }).join("");
+}
+function pillarHTML(p) {
+  // one small diagram per layer; a run of layers that repeats the pattern two layers down is shown as "repeat"
+  const lay = p.layers.map(l => l.map(B_)), all = lay.flat(), [x0, y0, x1, y1] = bbox(all, 1);
+  const sig = l => l.map(b => `${b.i},${b.j},${b.o}`).sort().join(";");
+  const tile = (l, n) => {
+    let s = `<svg viewBox="${x0 - 0.5} ${y0 - 0.5} ${x1 - x0 + 1} ${y1 - y0 + 1}" style="width:64px;height:64px">`;
+    s += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="url(#stud)"/>`;
+    l.forEach(b => s += brickSVG(b, "old"));
+    return `<div class="ptile">${s}</svg><span>layer ${n}</span></div>`;
+  };
+  current = [];
+  let out = `<svg width="0" height="0" style="position:absolute"><defs><pattern id="stud" width="1" height="1" patternUnits="userSpaceOnUse"><circle cx=".5" cy=".5" r=".22" fill="#dde4ea"/></pattern></defs></svg><div class="ptiles">`;
+  let i = 0;
+  while (i < lay.length) {
+    if (i >= 2 && sig(lay[i]) === sig(lay[i - 2])) {
+      let j = i; while (j < lay.length && sig(lay[j]) === sig(lay[j - 2])) j++;
+      if (j - i >= 2) { out += `<div class="ptile rep"><b>layers ${i + 1}–${j}</b><span>keep alternating the two layers before</span></div>`; i = j; continue; }
+    }
+    out += tile(lay[i], i + 1); i++;
+  }
+  return out + `</div>`;
+}
+function brickIcon(color, size = "2×4") {   // the piece from above (a tile has no studs)
+  const [d, l] = dimsOf(size), u = 7, W = l * u + 2, H = d * u + 2;
+  let s = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" style="width:${W}px;height:${H}px"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="1.5" fill="${color}" stroke="rgba(0,0,0,.4)" stroke-width="0.8"/>`;
+  if (!isTile(size)) for (let a = 0; a < l; a++) for (let c = 0; c < d; c++) s += `<circle cx="${1 + (a + 0.5) * u}" cy="${1 + (c + 0.5) * u}" r="2.3" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="0.7"/>`;
+  return s + "</svg>";
+}
+const $ = id => document.getElementById(id);
+let page = -1;
+$("range").max = pages.length;
+function label(pg) { return pg.kind === "main" ? `${pg.s + 1}` : pg.kind === "pillar" ? `${pg.s + 1}` : `${pg.s + 1}`; }
+function hashOf(pg) {
+  return pg.kind === "main" ? `#step-${pg.s + 1}` : pg.kind === "pillar" ? `#step-${pg.s + 1}-pillar-${pg.pl.name}` : pg.kind === "stand" ? `#step-${pg.s + 1}-stand-${pg.pl.name}`
+    : pg.kind === "attach" ? `#step-${pg.s + 1}-lower-${pg.pc.name}` : `#step-${pg.s + 1}-sub-${pg.pc.name}-${pg.li + 1}`;
+}
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function ringBox(list) {   // exact columns and rows (bbox() rounds outward to even studs, for framing maps)
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  list.forEach(b => { const r = rect(b); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); });
+  return `columns ${x0 + 1}–${x1}, rows ${y0 + 1}–${y1}`;
+}
+function show(i) {
+  i = Math.max(-1, Math.min(pages.length - 1, i)); page = i;
+  $("range").value = i + 1;
+  progressUI();
+  $("prev").disabled = i < 0; $("next").disabled = i >= pages.length - 1;
+  $("introView").classList.toggle("hidden", i >= 0);
+  $("stepView").classList.toggle("hidden", i < 0);
+  $("pct").textContent = i < 0 ? "start" : `${cum[i].toLocaleString()} / ${bricks.length.toLocaleString()}`;
+  // intro has no hash: a hash matching an element id makes the browser scroll (and, in the site's frame, scroll the site too)
+  const h = i < 0 ? "" : hashOf(pages[i]);
+  if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
+  if (i < 0) return;
+  const pg = pages[i], s = pg.s;
+  const cntOf = (cl, z) => pg.items.filter(b => bhex(b) === cl.hex && b.part === z).length;
+  const sub = pg.kind === "pillar" ? `pillar ${pg.pl.name}` : pg.kind === "piece" ? `sub-build ${pg.pc.name} · layer ${pg.li + 1} of ${pg.pc.layers.length}`
+    : pg.kind === "stand" ? `stand pillar ${pg.pl.name}` : pg.kind === "attach" ? `lower sub-build ${pg.pc.name}` : s === 0 ? "baseplates and drawing" : s === N - 1 ? "pencils" : `layer ${pg.layer + 1}`;
+  $("stepnum").innerHTML = `${s + 1}<small>/ ${N}${sub ? ` · ${sub}` : ""}</small>`;
+  layerUI(pg);
+  const chip = (c, z, k) => k ? `<div class="part" title="${z}">${brickIcon(c, z)}<span class="pz">${z}</span>× ${k}</div>` : "";
+  $("parts").innerHTML = LS.distinct(SC).map(cl => SIZES.map(z => chip(cl.hex, z, cntOf(cl, z))).join("")).join("");
+  const nn = String(s + 1).padStart(2, "0"), dir = `steps${LS.suffix(SC)}`;
+  $("shot").src = pg.kind === "main" ? `${dir}/step_${nn}.webp` : pg.kind === "pillar" ? `${dir}/pillar_${pg.pl.name}.webp` : pg.kind === "stand" ? `${dir}/stand_${pg.pl.name}.webp`
+    : pg.kind === "attach" ? `${dir}/hoverz_${pg.pc.name}.webp` : `${dir}/sub_${pg.pc.name}_${pg.li + 1}.webp`;
+  // lowering a sub-build: the main picture has it just above its place, the second one shows it landed
+  $("belowwrap").classList.toggle("hidden", pg.kind !== "attach");
+  $("below").style.maxWidth = "";
+  if (pg.kind === "attach") {
+    $("belowwrap").querySelector("h2").textContent = `Sub-build ${pg.pc.name} in place, on the whole model`;
+    $("below").style.maxWidth = "62%";
+    $("below").src = `${dir}/attach_${pg.pc.name}.webp`; $("below").alt = `Sub-build ${pg.pc.name} in place on the model`;
+  }
+  $("shottitle").textContent = pg.kind === "main" ? "Model after this step" : pg.kind === "pillar" ? `Pillar ${pg.pl.name}, ready to stand` : pg.kind === "stand" ? `Pillar ${pg.pl.name} in place`
+    : pg.kind === "attach" ? `Sub-build ${pg.pc.name}, just above its place (close-up)` : `Sub-build ${pg.pc.name} so far`;
+  $("maptitle").textContent = pg.kind === "main" ? (s === 0 ? "The drawing from above" : s === N - 1 ? "Where the pencil points rest (red rings)" : `Layer ${pg.layer + 1} from above`) : pg.kind === "pillar" ? `Pillar ${pg.pl.name}, layer by layer`
+    : pg.kind === "stand" ? `Layer ${pg.layer + 1} from above: where the top of pillar ${pg.pl.name} goes` : pg.kind === "attach" ? `Layer ${pg.layer + 1} from above: where sub-build ${pg.pc.name} lands`
+    : `Sub-build ${pg.pc.name}: its layer ${pg.li + 1} from above`;
+  placedLoad(pg);
+  $("mapwrap").innerHTML = pg.kind === "pillar" ? pillarHTML(pg.pl) : mapSVG(pg);
+  $("mapwrap").classList.toggle("pillar", pg.kind === "pillar"); $("zoom").hidden = pg.kind === "pillar";
+  if (pg.kind === "pillar") $("info").textContent = ""; else placedInfo(pg);
+  const main = LS.distinct(SC)[0].hex, sw = (bg, bd) => `<span class="sw" style="background:${bg};border:${bd}"></span>`;
+  const newSw = trueStyle() ? sw(main, `1px solid ${LS.edge(main)}`) : sw("var(--new-top)", "1px solid #5c4a00");
+  let lg = "";
+  if (pg.kind === "pillar") lg = `<span>${sw("#6c6e68", "1px solid #26272a")}each layer: two bricks, crossed over the layer below</span>`;
+  else {
+    lg = `<span>${newSw}new: place on top</span>`;
+    if (pg.items.some(b => b.up)) lg += `<span>${sw("rgba(30,143,230,.30)", "1.5px dashed #0b5ea8")}press onto the underside of the new plate above it first</span>`;
+    if (pg.items.some(b => b.t)) lg += `<span>${sw("#fff", "1px solid #8a8a86")}no stud circles: a tile</span>`;
+    if (pg.kind === "main" ? pg.layer > 0 : pg.kind === "piece" && pg.li > 0) lg += `<span><svg width="12" height="12" viewBox="0 0 12 12" style="vertical-align:-1px"><circle cx="6" cy="6" r="2.6" fill="#5c4a00" opacity=".7"/></svg>stud resting on the layer below</span>`;
+    if (pg.kind !== "main" && pg.kind !== "piece") lg = "";
+    const subSw = trueStyle() ? sw(main, `1.5px solid ${trueStyle() ? RING_PIECE : "#3c2366"}`) : sw("#a97fe0", `1.5px solid ${trueStyle() ? RING_PIECE : "#3c2366"}`);
+    if (pg.kind === "attach") lg += `<span>${subSw}sub-build ${pg.pc.name}: its bricks in this layer</span>` +
+      (pieceBricks(pg.pc).some(n => bricks[n].k < pg.layer) ? `<span>${sw("none", "1.5px dashed #2a1250")}its lower bricks, hanging below</span>` : "");
+    if (pg.kind === "piece" && pg.attach.length) lg += `<span>${subSw}sub-build ${pg.attach.map(x => x.name).join(", ")} lands here</span>`;
+    if (pg.kind === "stand") lg += `<span>${sw("#6c6e68", `3px solid ${RING_PILLAR}`)}pillar ${pg.pl.name} stands here</span>`;
+    if (pg.kind !== "piece" && bricks.some(b => b.k === pg.layer && placedPg[b.n] < pg.idx)) lg += `<span>${trueStyle() ? sw(fadeOf(main), `1px solid ${fadeEdge(main)}`) : sw("#d01012", "1px solid #3a0a04")}already in place</span>`;
+    if (pg.kind === "piece" && pg.li > 0) lg += `<span>${sw("none", "1px dashed #c9a39d")}its layer ${pg.li} (below)</span>`;
+    if (pg.kind !== "piece" && pg.layer > 0) lg += `<span>${sw("none", "1px dashed #c9a39d")}layer ${pg.layer} (below)</span>`;
+  }
+  if (pg.kind === "main" && pg.s === N - 1) lg = `<span><svg width="14" height="14" viewBox="0 0 14 14" style="vertical-align:-2px"><circle cx="7" cy="7" r="5" fill="none" stroke="#c91a09" stroke-width="1.6"/><circle cx="7" cy="7" r="1.3" fill="#c91a09"/></svg>where a pencil's point rests on the baseplate</span>`;
+  $("legend").innerHTML = lg;
+  const cnt = pg.items.length, bricksTxt = plural(cnt, "brick");
+  let t = "";
+  if (pg.kind === "pillar") {
+    const nl = pg.pl.layers.length;
+    t = `<h3>Build pillar ${pg.pl.name}</h3><p>Build this pillar on its own, off the baseplates: ${plural(nl, "layer")}, each crossed over the one below, as in the diagrams. ` +
+        `It goes onto the baseplates in step ${s + 1}, just before the surface reaches it.</p>` +
+        (pg.pl.later.length ? `<p>Stop at layer ${nl}: the pillar's last ${plural(new Set(pg.pl.later.map(n => bricks[n].k)).size, "layer")} reach over surface bricks of layer ${s + 1}, so they go on afterwards, with the surface's own layers.</p>` : "");
+  } else if (pg.kind === "piece") {
+    const pc = pg.pc, nl = pc.layers.length, last = pg.li === nl - 1;
+    const into = pc.parent ? `sub-build ${pc.parent.name}` : `the model in step ${s + 1}`;
+    const when = pc.parent ? `sub-build ${pc.parent.name} needs it, at its layer ${pc.attach - pc.parent.bottom + 1}` : `step ${s + 1}`;
+    if (pg.li === 0) t = `<h3>Sub-build ${pc.name} · start</h3><p>This piece is built on its own, on the table, and then lowered onto ${into}. ` +
+        (cnt > 1 ? `Set out these ${bricksTxt} on the table, spaced as on the map; the next layer joins them.` : `Start with this brick on the table.`) + `</p>`;
+    else t = `<h3>Sub-build ${pc.name} · layer ${pg.li + 1} of ${nl}</h3><p>${cnt ? `Place ${bricksTxt} on top of the piece.` : ""}</p>`;
+    pg.attach.forEach(sb => t += `<p>Then take sub-build ${sb.name} and lower it onto this piece, so its bricks land on the purple-ringed places.</p>`);
+    if (last) t += `<p>Sub-build ${pc.name} is done. Put it aside until ${when}.</p>`;
+  } else if (pg.kind === "stand") {
+    t = `<h3>Stand pillar ${pg.pl.name}</h3><p>Put pillar ${pg.pl.name} on the baseplates, on the black-ringed place (${ringBox(pg.pl.layers[0].map(B_))}). The map shows the top layer built so far: the top of the pillar comes level with it, beside the bricks already there.</p>` +
+        `<p>From this step on, the surface rests on it. If a brick that sits on the pillar doesn't line up, nudge the pillar on the baseplates.</p>`;
+  } else if (pg.kind === "attach") {
+    const top = pieceBricks(pg.pc).map(B_).filter(b => b.k === pg.layer);
+    t = `<h3>Lower sub-build ${pg.pc.name}</h3><p>Lower sub-build ${pg.pc.name} straight down onto the model, so its top bricks (purple on the map, ${ringBox(top)}) sit on layer ${pg.layer}. ` +
+        `Its lower bricks hang beside the layers below (dashed outlines on the map).</p>` +
+        `<p>The big picture is a close-up of it ${trueStyle() ? "in full colour" : "in purple"}, just above its place and turned the way it goes in; the small one shows it landed, on the whole model. Tap a picture to enlarge it.</p>`;
+  } else t = mainText(pg, cnt);
+  if (i === pages.length - 1) t += `<p><b>Done.</b> Each hand draws the other: follow either pencil down to its point, and it is finishing the sleeve the other hand comes out of.</p>`;
+  if (actOf(pg)) t += `<p>Once it's done, tap <b>Done</b> at the top of the page, so that Resume knows (tapping a brick on a later page of this layer does it too).</p>`;
+  $("todo").innerHTML = t;
+}
+// what to do in a step of the model
+function mainText(pg, cnt) {
+  const s = pg.s, ups = pg.items.filter(b => b.up).length, L = pg.layer + 1;
+  if (s === 0) return `<h3>Lay the baseplates and draw the sleeves</h3><p>Lay the six baseplates edge to edge, 3 across and 2 deep. Then place the ${plural(cnt, "black tile")} of the drawing: the flat parts of the two sleeves, which the hands are still drawing. Each sleeve's inner edge stops where the other hand's pencil will touch the baseplate.</p>`;
+  if (s === N - 1) return `<h3>Put in the pencils</h3>` +
+    `<p>Build the two pencils, each a stack of 2×2 round bricks threaded onto Technic axles laid end to end: from the point up, a flat silver cone 2×2×2 with a black cone 1×1 on its stud for the lead, then the round bricks, flat silver with three dark bluish grey bands (the 7th brick, and the 4th and 3rd from the top), and a dark bluish grey round tile on top. The left pencil (as seen from the front) has 29 round bricks, the right one 31.</p>` +
+    `<p>Slide each pencil, point first, down through the gap between its hand's thumb and fingers, until the point rests on the baseplate where the other sleeve's inner edge stops (the red rings on the map). The tunnel through the hand holds it at its slant.</p>`;
+  let t = `<h3>Build layer ${L}</h3>`;
+  t += L === 1 ? `<p>Place the ${plural(cnt, "piece")} directly on the baseplates, beside the drawing.</p>`
+    : cnt - ups ? `<p>Place the ${plural(cnt - ups, "piece")} on top of layer ${L - 1}, in any order.</p>` : "";
+  if (ups) t += `<p>${ups === 1 ? "One more plate hangs" : `${ups} more plates hang`} under this layer, over a hollow or under a fingertip (blue dashed outlines on the map): press ${ups === 1 ? "it" : "each"} onto the underside of the new plate above it before you put that plate on.</p>`;
+  return t;
+}
+// tap-to-mark (top view): tap a new brick once it's on the model; it fades and gets a check mark, the line under the
+// map counts how many of the step's new bricks are placed, and the marks are kept on this device, per step
+const PLACED_KEY = "lego-placed:" + location.pathname;
+let placedAll = {}; try { placedAll = JSON.parse(localStorage.getItem(PLACED_KEY) || "{}"); } catch (_) {}
+// marks made on the anchor-brick pages (2026-12-06 to 12-09, Möbius) belong to the layer's own page now
+Object.keys(placedAll).forEach(k => { const m = k.match(/^#step-(\d+)-anchor$/); if (!m) return;
+  const t = "#step-" + m[1]; placedAll[t] = [...new Set((placedAll[t] || []).concat(placedAll[k]))]; delete placedAll[k];
+  try { localStorage.setItem(PLACED_KEY, JSON.stringify(placedAll)); } catch (_) {} });
+let PLACED = new Set();
+function placedLoad(pg) { PLACED = new Set(placedAll[hashOf(pg)] || []); }
+function placedSave(pg) {
+  if (PLACED.size) placedAll[hashOf(pg)] = [...PLACED]; else delete placedAll[hashOf(pg)];
+  try { localStorage.setItem(PLACED_KEY, JSON.stringify(placedAll)); } catch (_) {}
+}
+function placedInfo(pg) {
+  const tot = pg.items.length;
+  if (!tot) { $("info").textContent = ""; return; }
+  const n = pg.items.filter(b => PLACED.has(b.n)).length;
+  $("info").innerHTML = n ? `${n} of ${tot} placed${n === tot ? " ✓" : ""} · <button id="placedClear" type="button">clear</button>`
+    : "Tap a brick on the map once you've placed it.";
+  const c = document.getElementById("placedClear");
+  if (c) c.onclick = () => { PLACED.clear(); placedSave(pg); show(page); };
+}
+$("mapwrap").addEventListener("click", e => {
+  const g = e.target.closest("g[data-idx]"); if (!g || page < 0) return;
+  const { b, kind } = current[+g.dataset.idx]; if (kind !== "top" && kind !== "below") return;
+  const pg = pages[page];
+  if (PLACED.has(b.n)) PLACED.delete(b.n); else { PLACED.add(b.n); actsBefore(pg); }
+  placedSave(pg);
+  const z = $("mapwrap").scrollLeft; show(page); $("mapwrap").scrollLeft = z;
+});
+// actions: standing a pillar, lowering a sub-build (onto the model or onto another sub-build). There is no loose brick
+// to tap for them, so each has its own Done mark, kept on this device beside the brick marks.
+const actOf = p => p.kind === "pillar" ? `pillar ${p.pl.name} is built` : p.kind === "stand" ? `pillar ${p.pl.name} is standing` : p.kind === "attach" && !p.pc.anchor ? `sub-build ${p.pc.name} is lowered`
+  : p.kind === "piece" && p.attach.length ? `sub-build${p.attach.length > 1 ? "s" : ""} ${p.attach.map(sb => sb.name).join(" and ")} ${p.attach.length > 1 ? "are" : "is"} lowered onto ${p.pc.name}` : "";
+const ACT_KEY = "lego-actions:" + location.pathname;
+let ACT = new Set(), actRaw = null;
+try { actRaw = localStorage.getItem(ACT_KEY); ACT = new Set(JSON.parse(actRaw || "[]")); } catch (_) {}
+const actSave = () => { try { localStorage.setItem(ACT_KEY, JSON.stringify([...ACT])); } catch (_) {} };
+// progress saved before actions had a mark (until 2026-12-09): an action counts as done if a later page has marks
+if (actRaw === null) {
+  let later = false;
+  for (let k = pages.length - 1; k >= 0; k--) {
+    if (later && actOf(pages[k])) ACT.add(hashOf(pages[k]));
+    if ((placedAll[hashOf(pages[k])] || []).length) later = true;
+  }
+  actSave();
+}
+// a brick tapped on a page means the steps before it in the same layer (building and standing pillars, lowering
+// sub-builds) were done, so they get their Done marks too: checking every brick of a layer is enough to finish it.
+function actsBefore(pg) {
+  let add = false;
+  pages.forEach(q => { if (q.s === pg.s && q.idx < pg.idx && actOf(q) && !ACT.has(hashOf(q))) { ACT.add(hashOf(q)); add = true; } });
+  if (add) actSave();
+}
+try { if (!localStorage.getItem(ACT_KEY + ":implied")) {
+  pages.forEach(p => { if ((placedAll[hashOf(p)] || []).length) actsBefore(p); });
+  localStorage.setItem(ACT_KEY + ":implied", "1");
+} } catch (_) {}
+// layers done: a layer is done when every brick of all its pages (the layer itself, its sub-builds and pillars) is
+// marked placed and every action in it is marked done. The strip under the step slider shows done steps (and, paler,
+// partly done ones), "Resume" jumps to the first page not done yet, and the button by the parts list marks or unmarks
+// a whole layer at once.
+const setOf = p => new Set(placedAll[hashOf(p)] || []);
+const tracked = p => p.items.length > 0 || !!actOf(p);
+const allMarked = p => p.items.every(b => setOf(p).has(b.n));
+const pageDone = p => tracked(p) && (p.kind === "pillar" ? ACT.has(hashOf(p)) || allMarked(p) : allMarked(p) && (!actOf(p) || ACT.has(hashOf(p))));
+const pageStarted = p => setOf(p).size > 0 || ACT.has(hashOf(p));
+const layerPages = s => pages.filter(p => p.s === s && tracked(p));
+const layerDone = s => { const L = layerPages(s); return L.length > 0 && L.every(pageDone); };
+function markLayer(s, on) {
+  layerPages(s).forEach(p => {
+    if (on && p.items.length) placedAll[hashOf(p)] = p.items.map(b => b.n); else if (!on) delete placedAll[hashOf(p)];
+    if (actOf(p)) { if (on) ACT.add(hashOf(p)); else ACT.delete(hashOf(p)); }
+  });
+  try { localStorage.setItem(PLACED_KEY, JSON.stringify(placedAll)); } catch (_) {}
+  actSave();
+  show(page);
+}
+function progressUI() {
+  const N = pages.length, st = pages.map(p => tracked(p) ? (pageDone(p) ? 2 : pageStarted(p) ? 1 : 0) : (layerDone(p.s) ? 2 : 0));
+  const col = ["transparent", "rgba(184,88,32,.38)", "#B85820"], seg = [];
+  // page i sits at slider value i + 1 of N: its piece of the strip is centred there
+  let i = 0;
+  while (i < N) { let j = i; while (j + 1 < N && st[j + 1] === st[i]) j++;
+    const a = Math.max(0, (i + 0.5) / N * 100), b = Math.min(100, (j + 1.5) / N * 100);
+    seg.push(`${col[st[i]]} ${a.toFixed(3)}%`, `${col[st[i]]} ${b.toFixed(3)}%`); i = j + 1; }
+  $("prog").style.background = `linear-gradient(to right, ${seg.join(", ")}), var(--line)`;
+  const any = st.some(v => v), next = pages.findIndex((p, k) => tracked(p) && st[k] !== 2);
+  $("resume").hidden = !any || next < 0 || next === page;
+  $("resume").onclick = () => show(next);
+}
+function layerUI(pg) {
+  const el = $("layerdone"), s = pg.s, a = actOf(pg), h = hashOf(pg);
+  let html = "";
+  // this page's action (stand a pillar, lower a sub-build): its own Done mark, apart from the bricks
+  if (a) html += `<span class="act">` + (ACT.has(h) ? `<span class="done">✓ ${a[0].toUpperCase() + a.slice(1)}</span><button type="button" data-act>undo</button>`
+    : `<button type="button" class="primary" data-act title="Mark this step done, so that Resume moves past it">Done</button>`) + `</span>`;
+  if (layerPages(s).length) html += `<span class="act">` + (layerDone(s) ? `<span class="done">✓ Step ${s + 1} done</span><button type="button" data-layer>undo</button>`
+    : `<button type="button" data-layer>Mark step ${s + 1} done</button>`) + `</span>`;
+  el.innerHTML = html;
+  const ab = el.querySelector("[data-act]");
+  if (ab) ab.onclick = () => { if (ACT.has(h)) ACT.delete(h); else ACT.add(h); actSave(); show(page); };
+  const lb = el.querySelector("[data-layer]");
+  if (lb) lb.onclick = () => markLayer(s, !layerDone(s));
+}
+$("prev").onclick = () => show(page - 1);
+$("next").onclick = () => show(page + 1);
+$("begin-btn").onclick = () => show(0);
+$("range").oninput = e => show(+e.target.value - 1);
+// tap a picture to see it enlarged, centred where you tapped; tap again or Esc to close
+const LB = document.createElement("div"); LB.id = "lightbox"; LB.innerHTML = '<img alt="">'; document.body.appendChild(LB);
+function openLB(img, e) {
+  const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  const W = Math.max(img.naturalWidth, r.width * 2.2), H = W * img.naturalHeight / img.naturalWidth;
+  const big = LB.querySelector("img"); big.src = img.currentSrc || img.src; big.alt = img.alt;
+  big.style.width = W + "px"; big.style.height = H + "px";
+  LB.classList.add("open"); LB.scrollLeft = fx * W - innerWidth / 2; LB.scrollTop = fy * H - innerHeight / 2;
+}
+["shot", "below"].forEach(id => $(id).addEventListener("click", e => openLB(e.currentTarget, e)));
+LB.addEventListener("click", () => LB.classList.remove("open"));
+addEventListener("keydown", e => { if (e.key === "Escape") LB.classList.remove("open"); });
+$("zoom").onclick = e => { const z = $("mapwrap").classList.toggle("zoom"); e.target.setAttribute("aria-pressed", z); e.target.textContent = z ? "Fit" : "Zoom"; };
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") show(page + 1);
+  if (e.key === "ArrowLeft") show(page - 1);
+});
+function fromHash() {
+  const h = location.hash;
+  if (!/^#step-/.test(h)) return show(-1);
+  let i = pages.findIndex(p => hashOf(p) === h);
+  if (i < 0) { const m = h.match(/^#step-(\d+)/); i = pages.findIndex(p => p.kind === "main" && p.s === +m[1] - 1); }
+  show(i);
+}
+window.addEventListener("hashchange", fromHash);
+// colour scheme: parts list, cover picture, maps and step pictures follow it
+function setScheme(id) {
+  SC = LS.get("drawing-hands", id);
+  $("scheme").parentElement.hidden = LS.MODELS["drawing-hands"].length < 2;
+  $("scheme").innerHTML = LS.MODELS["drawing-hands"].map(s => `<option value="${s.id}"${s.id === SC.id ? " selected" : ""}>${s.name}</option>`).join("");
+  const cover = $("cover"); if (cover.getAttribute("src") !== "cover.jpg") cover.src = `../img/render-drawing-hands${LS.suffix(SC)}.webp`;
+  cover.alt = `Finished model: two hands in ${LS.distinct(SC).map(c => c.name).join(", ")} plates, each drawing the other's sleeve`;
+  document.querySelectorAll("[data-cn]").forEach(e => { e.textContent = SC.colors[+e.dataset.cn][1]; });
+  $("note").hidden = !SC.note; $("note").innerHTML = SC.note ? `<em>${SC.note}</em>` : "";
+  document.querySelectorAll("[data-style]").forEach(e => { e.hidden = e.dataset.style !== (trueStyle() ? "true" : "highlight"); });
+  const base = [...$("bom").querySelectorAll("tr.static")].map(r => r.outerHTML).join("");
+  $("bom").innerHTML = LS.distinct(SC).map(cl => {
+    const sw = `<span class="sw" style="background:${cl.hex};border:1px solid ${LS.edge(cl.hex)}"></span>`;
+    return SIZES.map(z => { const n = bricks.filter(b => bhex(b) === cl.hex && b.part === z).length;
+      return n ? `<tr><td>${sw}&nbsp; ${z}, ${cl.name}</td><td>${n.toLocaleString("en-US")}<span class="spare">order ${(n + Math.max(2, Math.ceil(n * 0.05))).toLocaleString("en-US")}</span></td></tr>` : ""; }).join("");
+  }).join("") + base;
+}
+$("scheme").onchange = e => { setScheme(e.target.value); history.replaceState(null, "", LS.url(SC)); show(page); };
+setScheme();
+fromHash();
+
+// "Full screen ↗": open the steps on their own in a new tab (?view=full), laid out to fill the window;
+// in that tab the button switches the browser's own full-screen mode (where the browser has one).
+(function () {
+  const btn = $("fullview"), full = new URLSearchParams(location.search).get("view") === "full", root = document.documentElement;
+  if (full) { root.classList.add("fullview"); if (page < 0) show(0); }
+  const canFS = !!(root.requestFullscreen && document.fullscreenEnabled);
+  const label = () => { btn.textContent = !full ? "Full screen ↗" : document.fullscreenElement ? "Exit full screen" : "⛶ Full screen"; };
+  btn.hidden = full && !canFS;
+  btn.onclick = () => {
+    if (!full) {
+      const q = new URLSearchParams(location.search); q.delete("_v"); q.set("view", "full");
+      window.open(location.pathname + "?" + q + location.hash, "_blank");
+    } else if (document.fullscreenElement) document.exitFullscreen();
+    else root.requestFullscreen().catch(() => {});
+  };
+  document.addEventListener("fullscreenchange", label); label();
+})();
+</script>
+</body>
+</html>
