@@ -1,6 +1,7 @@
 """Render the Drawing Hands pictures for the site with steps.html (headless Chromium, via shoot.js):
 
   drawing-hands/steps/step_NN.webp      one per step (1400 x 1120)
+  drawing-hands/steps/under_NN.webp     steps with plates pressed on from below: the layer seen from underneath
   img/render-drawing-hands.webp          the finished model (cover of the instructions, Render page)
   img/card-drawing-hands-{render,3d,3d-still,steps,steps-still}.webp   the contents page's cards (480 x 360)
 
@@ -33,6 +34,13 @@ if not only or 'steps' in only:
     pngs = shoot([f'step={s}&{VIEW}&zoom=1.35' for s in range(N)])
     for s, f in enumerate(pngs):
         webp(f, os.path.join(steps_dir, f'step_{s + 1:02d}.webp'))
+if not only or 'under' in only:
+    # steps with plates pressed on from below: the layer from underneath, those plates outlined
+    bricks = json.load(open(os.path.join(HERE, 'build', 'steps.json')))['bricks']
+    ups = sorted({b[5] for b in bricks if b[6]})
+    pngs = shoot([f'step={s}&under=1&az=-30&el=-55' for s in ups])
+    for s, f in zip(ups, pngs):
+        webp(f, os.path.join(steps_dir, f'under_{s + 1:02d}.webp'))
 if not only or 'render' in only:
     [f] = shoot([f'step=all&w=2400&h=1800&{VIEW}&zoom=1.3'])
     webp(f, os.path.join(img, 'render-drawing-hands.webp'), q=85)

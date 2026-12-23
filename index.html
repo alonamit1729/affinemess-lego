@@ -290,7 +290,7 @@ input[type=range] { accent-color:var(--accent); }
 // colour schemes: each row's picker points its three cards (and their previews) at that scheme
 const LS = LEGO_SCHEMES, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PHOTO = { mobius: 1, trefoil: 1, boy: 1, antioloid: 1, borromean: 1, penrose: 1, "drawing-hands": 1 };   // models with a lifestyle photo (default scheme)
-const SITE_V = "2026-12-23b";
+const SITE_V = "2026-12-23c";
 const PAGE = { render: m => `render.html?$#${m}`, "3d": m => `viewer.html?$#${m}`, steps: m => `${m}/index.html?$` };
 function choose(row, sc) {
   const m = row.dataset.model, sx = LS.suffix(sc), q = sc.id === "classic" ? "" : "scheme=" + sc.id;

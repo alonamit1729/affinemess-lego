@@ -34,7 +34,16 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color('#' + (Q.get
 const NI = D.cols, NJ = D.rows, cx = NI * ST / 2, cz = NJ * ST / 2;
 const pos = (I, J, z) => new THREE.Vector3(I * ST - cx, z, -(J * ST - cz));
 
-const shown = D.bricks.filter(b => b[5] <= STEP);
+// ?under=1: only this step's pieces, seen from below: the plates pressed on from underneath in blue (as on the map) with
+// bold outlines, the plates holding them in full colour, the rest of the layer faded; no baseplates, no pencils
+const UNDER = Q.get('under') === '1';
+const shown = D.bricks.filter(b => UNDER ? b[5] === STEP : b[5] <= STEP);
+const holderSet = new Set();
+if (UNDER) {
+  const cellsOf = b => { const [w, h] = D.types[b[3]], out = []; for (let a = 0; a < w; a++) for (let c = 0; c < h; c++) out.push((b[0] + a) + ',' + (b[1] + c)); return out; };
+  const hang = new Set(shown.filter(b => b[6]).flatMap(cellsOf));
+  shown.filter(b => !b[6]).forEach(b => { if (cellsOf(b).some(x => hang.has(x))) holderSet.add(b); });
+}
 const geos = {}, studGeo = new THREE.CylinderGeometry(2.4, 2.4, 1.7, 16);
 function pieceGeo(w, h, t) {
   const key = `${w}x${h}x${t}`; if (geos[key]) return geos[key];
@@ -55,12 +64,13 @@ for (const [key, list] of Object.entries(groups)) {
   const mesh = new THREE.InstancedMesh(pieceGeo(w, h, t), mat, list.length);
   const m = new THREE.Matrix4(), col = new THREE.Color();
   list.forEach((b, n) => {
-    const [I, J, k] = b, isNew = !ALL && b[5] === STEP;
+    const [I, J, k] = b, isNew = UNDER ? !!b[6] : !ALL && b[5] === STEP;
     maxK = Math.max(maxK, k);
     m.makeTranslation(...pos(I + w / 2, J + h / 2, k * PL + PL / 2).toArray());
     mesh.setMatrixAt(n, m);
     let hex = ROLE[b[8]];
-    if (!ALL && !isNew) hex = fade(hex);
+    if (!ALL && !isNew && !holderSet.has(b)) hex = fade(hex);
+    if (UNDER && isNew) hex = '#1e8fe6';   // blue, as on the map
     // per-piece shade, as in the 3D viewer, so neighbours stay apart
     const v = 0.94 + 0.08 * (((I * 73856093) ^ (J * 19349663) ^ (k * 83492791)) >>> 0) / 4294967295;
     col.set(hex).multiplyScalar(b[8] === 4 ? 1 : v); mesh.setColorAt(n, col);
@@ -72,6 +82,7 @@ for (const [key, list] of Object.entries(groups)) {
   mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
 }
 // baseplates: white, studs where nothing covers them, seams every 32 studs
+if (!UNDER) {
 const covered = new Set();
 shown.filter(b => b[2] === 0).forEach(b => { const [w, h] = D.types[b[3]]; for (let a = 0; a < w; a++) for (let c = 0; c < h; c++) covered.add((b[0] + a) + ',' + (b[1] + c)); });
 const white = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.4 });
@@ -84,9 +95,10 @@ studs.receiveShadow = studs.castShadow = true; scene.add(studs);
 const seamM = new THREE.LineBasicMaterial({ color: 0xb5b5b2 });
 for (let I = 32; I < NI; I += 32) scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pos(I, 0, 0.05), pos(I, NJ, 0.05)]), seamM));
 for (let J = 32; J < NJ; J += 32) scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pos(0, J, 0.05), pos(NI, J, 0.05)]), seamM));
+}
 
 // pencils: 2x2 round bricks on an axle, flat silver with three dark bands, a cone and a black point, a round tile on top
-if (ALL || STEP >= D.pencilStep) for (const pen of D.pencils) {
+if (!UNDER && (ALL || STEP >= D.pencilStep)) for (const pen of D.pencils) {
   const silver = new THREE.MeshStandardMaterial({ color: 0xa5a9b4, metalness: 0.55, roughness: 0.35 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, metalness: 0.3, roughness: 0.5 });
   const grp = new THREE.Group(), nb = Math.round(pen.len / 9.6), rb = new THREE.CylinderGeometry(7.9, 7.9, 9.6 - 0.25, 40);
@@ -108,6 +120,7 @@ key.position.set(-300, 900, 500); key.castShadow = true; key.shadow.mapSize.set(
 Object.assign(key.shadow.camera, { left: -500, right: 500, top: 500, bottom: -500, near: 10, far: 3000 });
 scene.add(key);
 const fill = new THREE.DirectionalLight(0xe8f0ff, 0.5); fill.position.set(400, 300, -300); scene.add(fill);
+if (UNDER) { const under = new THREE.DirectionalLight(0xffffff, 2.2); under.position.set(-200, -900, 300); scene.add(under); scene.add(new THREE.AmbientLight(0xffffff, 0.8)); }
 
 // camera: orthographic, framed on the whole base (and the pencils' height), so every step has the same view
 const az = (+Q.get('az') || 20) * Math.PI / 180, el = (+Q.get('el') || 42) * Math.PI / 180;
@@ -117,6 +130,10 @@ const target = new THREE.Vector3(0, 40, 0);
 cam.position.copy(target).addScaledVector(dir, 3000); cam.lookAt(target); cam.updateMatrixWorld();
 const box = new THREE.Box3(new THREE.Vector3(-cx, 0, -cz), new THREE.Vector3(cx, 250, cz));
 const pts = []; for (const x of [box.min.x, box.max.x]) for (const y of [0, 130]) for (const z of [box.min.z, box.max.z]) pts.push(new THREE.Vector3(x, y, z));
+if (UNDER) {   // frame the layer's pieces
+  pts.length = 0;
+  shown.forEach(b => { const [w, h] = D.types[b[3]]; for (const a of [0, w]) for (const c of [0, h]) for (const y of [0, PL]) pts.push(pos(b[0] + a, b[1] + c, b[2] * PL + y)); });
+}
 let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
 pts.forEach(p => { const q = p.clone().applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
 let hw = (x1 - x0) / 2 * 1.04, hh = (y1 - y0) / 2 * 1.04; if (hw / hh > W / H) hh = hw * H / W; else hw = hh * W / H;
