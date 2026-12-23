@@ -290,12 +290,15 @@ input[type=range] { accent-color:var(--accent); }
 // colour schemes: each row's picker points its three cards (and their previews) at that scheme
 const LS = LEGO_SCHEMES, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PHOTO = { mobius: 1, trefoil: 1, boy: 1, antioloid: 1, borromean: 1, penrose: 1, "drawing-hands": 1 };   // models with a lifestyle photo (default scheme)
+const SITE_V = "2026-12-23b";
 const PAGE = { render: m => `render.html?$#${m}`, "3d": m => `viewer.html?$#${m}`, steps: m => `${m}/index.html?$` };
 function choose(row, sc) {
   const m = row.dataset.model, sx = LS.suffix(sc), q = sc.id === "classic" ? "" : "scheme=" + sc.id;
   row.querySelectorAll(".card").forEach(a => {
     const k = a.dataset.kind, img = a.querySelector("img");
-    a.href = "" + PAGE[k](m).replace("?$", q ? "?" + q : "");
+    // v: the site's last update, so a browser that kept an older copy of a page (up to 10 minutes on GitHub Pages)
+    // fetches the new one; bump it when a page changes
+    a.href = "" + PAGE[k](m).replace("?$", "?" + (q ? q + "&" : "") + "v=" + SITE_V);
     const base = `img/card-${m}-${k}${sx}`;
     if (img.dataset.still) img.dataset.still = base + "-still.webp";
     img.src = img.dataset.still && still ? base + "-still.webp" : base + ".webp";
