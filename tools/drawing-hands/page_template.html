@@ -233,7 +233,7 @@ html.fullview .am-home, html.fullview header .colours { display:none !important;
       <ul>
         <li>Each step builds one layer of plates. In the picture, new pieces have <b>bold outlines and full colour</b>; earlier layers are faded.</li>
         <li><b>Plates and tiles.</b> Where nothing goes on top, a piece is a tile (smooth, no studs), so the hands' skin is smooth. On the map and in the parts lists, tiles are drawn without studs.</li>
-        <li><b>Pressed on from below.</b> A few plates have nothing under them: they sit over the hollow inside a hand, or under a fingertip. Each is listed with the layer above it, where the map shows it as a <span style="color:#0b5ea8;font-weight:600">blue dashed outline</span>: press it onto the underside of the new plate it sits under, then put that plate on.</li>
+        <li><b>Pressed on from below.</b> A few plates have nothing under them: they sit over the hollow inside a hand, or under a fingertip. Each is listed with the layer above it, where the map shows it as a <span style="color:#0b5ea8;font-weight:600">blue dashed outline</span>: press it onto the underside of the new plate it sits under, then put that plate on. A second picture shows the layer from underneath, with these plates in blue under their plates.</li>
         <li>Faint outlines on the map show the neighbouring layer, for lining things up. Tap a piece on the map once you've placed it: it takes the colour of the pieces already in place and gets a check mark, and the line under the map counts how many are done, so you can find your place after looking away. The marks stay on this device. When every piece of a layer is marked, or you press <b>Mark step done</b> (it marks them all), the layer counts as done: the strip under the step slider fills in, and <b>Resume</b> takes you to the first step not yet done.</li>
       </ul>
       <p style="margin-top:14px"><button class="primary" id="begin-btn">Start with step 1 ▶</button></p>
@@ -486,8 +486,13 @@ function show(i) {
   $("shot").src = pg.kind === "main" ? `${dir}/step_${nn}.webp` : pg.kind === "pillar" ? `${dir}/pillar_${pg.pl.name}.webp` : pg.kind === "stand" ? `${dir}/stand_${pg.pl.name}.webp`
     : pg.kind === "attach" ? `${dir}/hoverz_${pg.pc.name}.webp` : `${dir}/sub_${pg.pc.name}_${pg.li + 1}.webp`;
   // lowering a sub-build: the main picture has it just above its place, the second one shows it landed
-  $("belowwrap").classList.toggle("hidden", pg.kind !== "attach");
+  const under = pg.kind === "main" && pg.items.some(b => b.up);   // plates pressed on from below: a view from underneath
+  $("belowwrap").classList.toggle("hidden", pg.kind !== "attach" && !under);
   $("below").style.maxWidth = "";
+  if (under) {
+    $("belowwrap").querySelector("h2").textContent = "From underneath: the plates to press on first (blue), under their plates";
+    $("below").src = `${dir}/under_${nn}.webp`; $("below").alt = "This layer seen from below, with the plates that hang under it in blue";
+  }
   if (pg.kind === "attach") {
     $("belowwrap").querySelector("h2").textContent = `Sub-build ${pg.pc.name} in place, on the whole model`;
     $("below").style.maxWidth = "62%";
@@ -562,7 +567,7 @@ function mainText(pg, cnt) {
   let t = `<h3>Build layer ${L}</h3>`;
   t += L === 1 ? `<p>Place the ${plural(cnt, "piece")} directly on the baseplates, beside the drawing.</p>`
     : cnt - ups ? `<p>Place the ${plural(cnt - ups, "piece")} on top of layer ${L - 1}, in any order.</p>` : "";
-  if (ups) t += `<p>${ups === 1 ? "One more plate hangs" : `${ups} more plates hang`} under this layer, over a hollow or under a fingertip (blue dashed outlines on the map): press ${ups === 1 ? "it" : "each"} onto the underside of the new plate above it before you put that plate on.</p>`;
+  if (ups) t += `<p>${ups === 1 ? "One more plate hangs" : `${ups} more plates hang`} under this layer, over a hollow or under a fingertip (blue on the map and in the view from underneath): press ${ups === 1 ? "it" : "each"} onto the underside of the new plate above it before you put that plate on.</p>`;
   return t;
 }
 // tap-to-mark (top view): tap a new brick once it's on the model; it fades and gets a check mark, the line under the
