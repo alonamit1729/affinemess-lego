@@ -232,7 +232,7 @@ input[type=range] { accent-color:var(--accent); }
             <div class="schemes" role="group" aria-label="Drawing hands colours"><span class="am-label">Colours</span><div></div></div>
           </div>
           <div class="cards">
-            <a class="card" data-kind="render" href="render.html#drawing-hands"><img src="img/card-drawing-hands-render.webp" alt="Render of the two Lego hands drawing each other's sleeves" width="480" height="360"><span>Render</span></a>
+            <a class="card" data-kind="render" href="render.html#drawing-hands"><img src="img/card-drawing-hands-render.webp" alt="Photo of the drawing hands model at home" width="480" height="360"><span>Photo</span></a>
             <a class="card" data-kind="3d" href="viewer.html#drawing-hands"><img data-anim src="img/card-drawing-hands-3d.webp" data-still="img/card-drawing-hands-3d-still.webp" alt="The drawing hands turning in 3D" width="480" height="360"><span>3D view</span></a>
             <a class="card" data-kind="steps" href="drawing-hands/index.html"><img data-anim src="img/card-drawing-hands-steps.webp" data-still="img/card-drawing-hands-steps-still.webp" alt="Step pictures from the drawing hands instructions, the hands going up layer by layer" width="480" height="360"><span>Instructions</span></a>
           </div>
@@ -289,7 +289,7 @@ input[type=range] { accent-color:var(--accent); }
 <script>
 // colour schemes: each row's picker points its three cards (and their previews) at that scheme
 const LS = LEGO_SCHEMES, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const PHOTO = { mobius: 1, trefoil: 1, boy: 1, antioloid: 1, borromean: 1, penrose: 1 };   // models with a lifestyle photo (default scheme)
+const PHOTO = { mobius: 1, trefoil: 1, boy: 1, antioloid: 1, borromean: 1, penrose: 1, "drawing-hands": 1 };   // models with a lifestyle photo (default scheme)
 const PAGE = { render: m => `render.html?$#${m}`, "3d": m => `viewer.html?$#${m}`, steps: m => `${m}/index.html?$` };
 function choose(row, sc) {
   const m = row.dataset.model, sx = LS.suffix(sc), q = sc.id === "classic" ? "" : "scheme=" + sc.id;

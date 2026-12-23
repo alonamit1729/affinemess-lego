@@ -39,6 +39,6 @@ model changed.
 
 ## The photo
 
-The contents page's first card says "Render" until there is a lifestyle photo. To add one: save it as
-`img/photo-drawing-hands.webp` (2336 × 1752), and add `"drawing-hands": 1` to `PHOTO` in `../../index.html` and
+The lifestyle photo (Alon, 2026-12-23, made with an AI image generator from our render) is
+`img/photo-drawing-hands.webp` (2336 × 1752), listed in `PHOTO` in `../../index.html` and
 `../../render.html`.
