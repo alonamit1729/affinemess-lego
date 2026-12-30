@@ -40,6 +40,10 @@
       { id: "nougat", name: "Medium nougat", style: "true", colors: [["#aa7d55", "medium nougat"], ["#aa7d55", "medium nougat"], ["#aa7d55", "medium nougat"], ["#aa7d55", "medium nougat"]] },
       { id: "orange", name: "Orange", style: "true", colors: [["#fe8a18", "orange"], ["#fe8a18", "orange"], ["#fe8a18", "orange"], ["#fe8a18", "orange"]] },
     ],
+    "mobius-sculpture": [   // the Möbius strip in the pose of a brass sculpture (2026-12-30): one side, one colour
+      { id: "classic", name: "Red", style: "true", colors: [RED] },
+      { id: "gold", name: "Gold", style: "true", colors: [["#f8bb3d", "bright light orange"]] },
+    ],
     penrose: [   // Penrose stairs (2026-12-01): 0 walls, 1 parapet, 2 trim (plinth and string course), 3 windows, 4 door,
                  // 5-12 the stair treads, three steps per role, from the lowest step up
       { id: "classic", name: "Tan and white", style: "true", colors: [TAN, TAN, ["#958a73", "dark tan"], BLACK, ["#582a12", "reddish brown"], WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE] },
