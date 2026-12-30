@@ -263,6 +263,19 @@ input[type=range] { accent-color:var(--accent); }
             <a class="card" data-kind="steps" href="mobius-sculpture/index.html"><img data-anim src="img/card-mobius-sculpture-steps.webp" data-still="img/card-mobius-sculpture-steps-still.webp" alt="Step pictures from the Möbius sculpture instructions, the band going up layer by layer" width="480" height="360"><span>Instructions</span></a>
           </div>
         </section>
+        <section class="model" aria-labelledby="t-bonsai" data-model="bonsai">
+          <div>
+            <h2 id="t-bonsai">Bonsai</h2>
+            <p>A life-size bonsai, modelled on photos of a real ficus whose trunk ties itself into a loop. It is built from small plates, and 265 of its leaves sit on hinges, so they point every which way.</p>
+            <div class="facts">3,370 pieces, pot and tray included<br>38 × 24 × 45 cm · 219 steps</div>
+            <div class="schemes" role="group" aria-label="Bonsai colours"><span class="am-label">Colours</span><div></div></div>
+          </div>
+          <div class="cards">
+            <a class="card" data-kind="render" href="render.html#bonsai"><img src="img/card-bonsai-render.webp" alt="Photo-real render of the Lego bonsai" width="480" height="360"><span>Render</span></a>
+            <a class="card" data-kind="3d" href="viewer.html#bonsai"><img data-anim src="img/card-bonsai-3d.webp" data-still="img/card-bonsai-3d-still.webp" alt="The bonsai turning in 3D" width="480" height="360"><span>3D view</span></a>
+            <a class="card" data-kind="steps" href="bonsai/index.html"><img data-anim src="img/card-bonsai-steps.webp" data-still="img/card-bonsai-steps-still.webp" alt="Step pictures from the bonsai instructions: pot, trunk, branches, then leaves" width="480" height="360"><span>Instructions</span></a>
+          </div>
+        </section>
       </main>
     </div>
     <aside class="am-about" id="am-about" aria-hidden="true">
@@ -283,6 +296,8 @@ input[type=range] { accent-color:var(--accent); }
       <p>One closed ribbon that crosses itself eight times, over and under in turn: the knot 8<sub>18</sub>, or a Turk's head. Our own design, in the spirit of Anton Bakker's bronze ribbon knots. The ribbon stands on four feet and closes in four loops, with exact four-fold symmetry, so one quarter of the bricks was worked out and repeated four times. The finished model needs no pillars. While it goes up, its four legs lean outward and are not yet joined, so the instructions add eight simple props that come out at the end.</p>
       <h3>Möbius sculpture</h3>
       <p>The same surface as the first model, in another pose: a wide band lying on its side, like a cast brass sculpture we photographed from five sides. A smooth band was fitted to its edges and outline in all five photos at once, to within about a third of a stud, and then cut into bricks. It needs no pillars; the instructions add two simple props while the back is still open, and a few bricks along the arch's low edge are pressed on from below.</p>
+      <h3>Bonsai</h3>
+      <p>Our own design, from three photos of a real ficus. The trunk and branches are small plates, the pot is bricks around a hollow, and most leaves hang on clip hinges: a 1×1 plate with a clip, a 1×2 plate with a bar, and a rounded tile. The build order was checked by calculation for loose pieces, collisions and strength; it has not been built yet.</p>
       <h3>Drawing hands</h3>
       <p>Not a surface but a homage: M. C. Escher's <em>Drawing Hands</em> (1948), where each hand draws the other, rebuilt in 3D from our own model rather than from his picture. The hands are Blender Studio's realistic hand mesh (Human Base Meshes, CC0), posed to hold the pencils and placed so that each pencil's point lands on the edge of the other hand's drawn sleeve. At one and a half times life size they are hollow, with walls two studs thick and pillars inside, built from plates so the skin can follow the hand's curves; the same computer check confirms that every piece clips on and that the model is one piece.</p>
       <h3>Trademark and rights</h3>
@@ -315,7 +330,7 @@ input[type=range] { accent-color:var(--accent); }
 })();
 /* am-kit v1 END */
 </script>
-<script src="schemes.js?v=2026-12-30a"></script>
+<script src="schemes.js?v=2026-12-30b"></script>
 <script>
 // colour schemes: each row's picker points its three cards (and their previews) at that scheme
 const LS = LEGO_SCHEMES, still = matchMedia("(prefers-reduced-motion: reduce)").matches;

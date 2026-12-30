@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<!-- am-license v1
+  © 2026 Alon Amit · affine·mess · https://affinemess.com
+  Text, figures and mathematical content: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+  (CC BY-NC-SA 4.0), https://creativecommons.org/licenses/by-nc-sa/4.0/
+  Code (HTML, CSS, JavaScript): MIT License, https://github.com/alonamit1729/affinemess-lego/blob/main/LICENSE
+  Libraries loaded by this page keep their own licenses.
+  Credit as: Alon Amit, affinemess.com
+am-license v1 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lego bonsai: instructions · affine·mess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..500,0..100&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  /* An instruction booklet: pale blue-grey page, white panels, brick red for new parts. */
+  --page: #dfe7ee;
+  --panel: #ffffff;
+  --ink: #1d2730;
+  --muted: #5b6875;
+  --red: #c91a09;
+  --grey: #6c6e68;
+  --line: #c3cfd9;
+  --callout: #f4f7fa;
+  --new-top: #f7ce1e;
+  --new-below: #1e8fe6;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; }
+header { position: sticky; top: 0; z-index: 5; background: var(--ink); color: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+header h1 { font-family: var(--display); font-weight: 800; font-size: 17px; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+header .sub { color: #b9c6d2; font-size: 13px; }
+.colours { font-size: 12px; display: inline-flex; align-items: center; gap: 8px; }
+.colours select { font: inherit; font-size: 12px; padding: 6px 8px; border-radius: 4px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.nav { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; background: #fff; color: var(--ink); }
+button:hover { background: #e8eef3; }
+button:focus-visible, input:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+button.primary { background: var(--red); color: #fff; }
+button.primary:hover { background: #a91606; }
+button:disabled { opacity: .4; cursor: default; }
+.slider { padding: 10px 16px 0; display: flex; gap: 12px; align-items: center; max-width: 1240px; margin: 0 auto; }
+.slider input { flex: 1; accent-color: var(--red); }
+.slider .pct { font-family: var(--mono); font-size: 13px; color: var(--muted); min-width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+main { max-width: 1240px; margin: 0 auto; padding: 12px 16px 40px; display: grid; gap: 14px; }
+.panel { background: var(--panel); border-radius: 10px; border: 1px solid var(--line); }
+.stephead { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: flex-end; padding: 14px 18px; }
+.stepnum { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: .9; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stepnum small { font-size: 18px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+.parts { display: flex; gap: 10px; flex-wrap: wrap; }
+.part { display: flex; align-items: center; gap: 8px; background: var(--callout); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.part svg { flex: none; }
+.part .pz { font: 12px "IBM Plex Mono", monospace; color: var(--muted); font-weight: 400; }
+.views { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; }
+@media (max-width: 860px) { .views { grid-template-columns: 1fr; } .stepnum { font-size: 44px; } }
+.view { padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.view h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 2px 4px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.view h2 button { text-transform: none; letter-spacing: 0; font-size: 13px; padding: 4px 10px; background: var(--callout); border: 1px solid var(--line); }
+.view img { width: 100%; height: auto; border-radius: 6px; display: block; aspect-ratio: 5 / 4; object-fit: contain; background: #eeeae2; }
+.mapwrap { overflow-x: auto; border-radius: 6px; background: #f7f9fb; }
+.mapwrap svg { display: block; width: 100%; height: auto; }
+.mapwrap.zoom svg { width: 260%; }
+#shot, #below { cursor: zoom-in; }
+#lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(20, 16, 10, 0.88); overflow: auto; cursor: zoom-out; display: none; }
+#lightbox.open { display: block; }
+#lightbox img { display: block; max-width: none; margin: auto; }
+.front { text-align: center; font-size: 12px; color: var(--muted); }
+.info { font-family: var(--mono); font-size: 13px; color: var(--ink); min-height: 1.4em; padding: 0 4px; }
+.todo { padding: 14px 18px; display: grid; gap: 10px; }
+.todo h3 { margin: 0; font-size: 18px; font-family: var(--display); }
+.todo p { margin: 0; max-width: 70ch; }
+.seq { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 14px; }
+.seq li { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.badge { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #f2b705; color: var(--ink); font-weight: 800; font-size: 13px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.badge.up { background: #2c7be5; color: #fff; }
+.ptiles { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 0; }
+.ptile { display: grid; justify-items: center; gap: 4px; font: 12px/1.2 "IBM Plex Mono", monospace; color: var(--muted); }
+.ptile.rep { align-content: center; max-width: 150px; text-align: center; padding: 6px 10px; border: 1px dashed var(--line); border-radius: 4px; }
+.ptile.rep b { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 22px; height: 12px; border-radius: 2px; display: inline-block; }
+/* intro */
+.intro { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 14px; }
+@media (max-width: 860px) { .intro { grid-template-columns: 1fr; } }
+.intro .panel { padding: 18px; }
+.intro img { width: 100%; border-radius: 6px; display: block; }
+.intro h2 { font-family: var(--display); font-weight: 800; font-size: 26px; margin: 0 0 8px; text-wrap: balance; }
+.intro h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 18px 0 6px; }
+.intro p, .intro li { max-width: 65ch; }
+.intro ul, .intro ol { padding-left: 20px; margin: 6px 0; display: grid; gap: 4px; }
+.bom { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.bom td { padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.bom td:last-child { text-align: right; font-weight: 800; font-size: 18px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
+.fact { background: var(--callout); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.fact b { display: block; font-size: 19px; white-space: nowrap; font-family: var(--display); font-variant-numeric: tabular-nums; }
+.fact span { font-size: 12px; color: var(--muted); }
+.hidden { display: none !important; }
+@media (prefers-reduced-motion: no-preference) { .view img { transition: opacity .15s; } }
+
+/* ---- affine-mess frame (am-kit tokens); everything below the bar keeps its own imagery ---- */
+:root { --page:#F2EBD9; --panel:#FBF6E8; --ink:#1E1810; --muted:#5C5142; --line:#D4C9AC; --callout:#FFFAEC;
+        --am-line:#B8AB8A; --am-faint:#8A7D66; --am-accent:#B85820; --am-accent-deep:#8A3F12;
+        --display:'Fraunces', Georgia, 'Times New Roman', serif; --body:'Fraunces', Georgia, serif;
+        --mono:'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; }
+html, body { overscroll-behavior: contain; }
+body { font-weight:380; font-variation-settings:"opsz" 14, "SOFT" 50; -webkit-font-smoothing:antialiased; }
+header { background:var(--panel); color:var(--ink); border-bottom:1px solid var(--am-line); padding:10px 14px; }
+header h1 { font-family:var(--display); font-style:italic; font-weight:400; font-size:20px; font-variation-settings:"opsz" 144, "SOFT" 80; }
+header .sub { font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; color:var(--am-faint); }
+button, .am-link { font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:400;
+         color:var(--muted); background:transparent; border:1px solid var(--am-line); border-radius:3px; padding:8px 11px;
+         cursor:pointer; white-space:nowrap; text-decoration:none; display:inline-block; transition:color .2s, border-color .2s, background .2s; }
+button:hover, .am-link:hover, button:focus-visible, .am-link:focus-visible { color:var(--am-accent); border-color:var(--am-accent); background:#FFFAEC; outline:none; }
+button.primary { color:var(--panel); background:var(--ink); border-color:var(--ink); }
+button.primary:hover { color:var(--panel); background:var(--am-accent-deep); border-color:var(--am-accent-deep); }
+button:disabled { opacity:.4; }
+.slider input { accent-color:var(--am-accent); }
+.slider label, .slider .pct { font-family:var(--mono); }
+.panel { border-color:var(--line); border-radius:4px; }
+.stepnum { font-family:var(--display); font-weight:500; font-variation-settings:"opsz" 144, "SOFT" 30; }
+.stepnum small { font-family:var(--mono); font-size:12px; font-weight:400; letter-spacing:.06em; color:var(--am-faint); }
+.view h2, .intro h3 { font-family:var(--mono); font-weight:400; font-size:10px; letter-spacing:.14em; color:var(--am-faint); }
+.view h2 button { font-size:10px; padding:4px 8px; text-transform:uppercase; }
+.intro h2, .todo h3 { font-family:var(--display); font-style:italic; font-weight:400; font-variation-settings:"opsz" 144, "SOFT" 80; }
+.part, .fact { border-color:var(--line); background:#FFFAEC; }
+.fact b { font-family:var(--display); font-weight:500; }
+.info { font-family:var(--mono); }
+.am-home { display:none; white-space:nowrap; text-decoration:none; color:var(--ink); font-family:var(--display); font-weight:500; font-size:17px;
+           font-variation-settings:"opsz" 144, "SOFT" 30; padding-right:12px; border-right:1px solid var(--line); }
+.am-home .sep { color:var(--am-accent); font-style:italic; font-weight:400; margin:0 .12em; }
+html.am-standalone .am-home { display:inline-block; }
+
+/* ?view=full: the step pages on their own, filling the window (opened in a new tab by "Full screen ↗"); there the
+   same button switches the browser's own full-screen mode. Narrow screens keep the normal scrolling layout. */
+html.fullview .am-home, html.fullview header .colours { display:none !important; }
+@media (min-width: 861px) {
+  html.fullview body { height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+  html.fullview header { position:static; flex:none; }
+  html.fullview .slider { max-width:none; width:100%; flex:none; }
+  html.fullview main { flex:1; min-height:0; max-width:none; width:100%; padding:8px 16px 12px; display:flex; flex-direction:column; overflow:auto; }
+  html.fullview #stepView:not(.hidden) { display:flex !important; flex-direction:column; flex:1; min-height:0; gap:10px !important; }
+  html.fullview #todo { display:none; }
+  html.fullview .stephead { flex:none; padding:8px 14px; }
+  html.fullview .stepnum { font-size:40px; }
+  html.fullview .views { flex:1; min-height:0; grid-template-rows:minmax(0, 1fr); }
+  html.fullview .view { min-height:0; }
+  html.fullview #shot, html.fullview #below { flex:1 1 0; min-height:0; height:0; aspect-ratio:auto; object-fit:contain; }
+  html.fullview #belowwrap:not(.hidden) { flex:0 1 38%; min-height:0; display:flex !important; flex-direction:column; }
+  html.fullview .mapwrap { flex:1 1 0; min-height:0; overflow:auto; }
+  html.fullview .mapwrap:not(.zoom) > svg { width:100%; height:100%; }
+}
+
+#info button { font-size:10px; padding:2px 7px; margin-left:4px; vertical-align:1px; }
+
+.slider .track { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.slider .track input { width: 100%; margin: 0; }
+#prog { height: 5px; border-radius: 3px; margin: 0 7px; }
+#resume { font-size: 10px; padding: 4px 8px; }
+.layerdone .act { display: flex; align-items: center; gap: 8px; padding-right: 8px; border-right: 1px solid var(--line); }
+.layerdone .act:last-child { padding-right: 0; border-right: 0; }
+.layerdone { margin-left: auto; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; }
+.layerdone .done { color: #B85820; font-weight: 600; }
+.layerdone button { font-size: 10px; padding: 4px 8px; }
+
+.bom .spare { display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 400; color: var(--muted); letter-spacing: .02em; }
+.ordering { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+.minis { display:flex; flex-wrap:wrap; gap:10px 14px; padding:8px; }
+.mini { display:grid; gap:3px; justify-items:center; font:12px/1.2 var(--mono); color:var(--muted); }
+.mapwrap .mini svg { width:auto; }
+.maphead { font:12px/1.3 var(--mono); color:var(--muted); padding:8px 8px 0; }
+.leaft { border-collapse:collapse; font-size:14px; margin:4px 0; }
+.leaft td, html.fullview .mapwrap:has(.maphead) > svg { height:auto !important; max-height:60%; }
+.leaft th { padding:3px 12px 3px 0; text-align:left; border-bottom:1px solid var(--line); font-weight:400; }
+html.fullview .mapwrap:has(.maphead) > svg { height:auto !important; max-height:60%; }
+.leaft th { font:11px var(--mono); color:var(--muted); }
+.bom td.cn { font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); padding-top:16px; text-align:left; font-weight:400; }
+.bom td .no { font:11px var(--mono); color:var(--muted); margin-left:6px; }
+.bom td.ic { width:58px; } .bom td.ic svg { display:block; }
+.intro img { height:auto; }
+@media (min-width: 861px) { html.fullview .mapwrap:not(.zoom) .minis svg { width:auto; height:auto; } }
+</style>
+</head>
+<body>
+<script>(function(){try{if(window.top===window)document.documentElement.classList.add('am-standalone');}catch(_){}})();</script>
+<header>
+  <a class="am-home" href="https://affinemess.com/#applets/lego-models" target="_top">affine<span class="sep">·</span>mess</a>
+  <a class="am-link" href="../">Contents</a>
+  <div>
+    <h1>Bonsai</h1>
+    <div class="sub">3,370 pieces · 219 steps</div>
+  </div>
+  <div class="nav">
+    <button id="fullview" title="Open the steps on their own in a new tab, filling the screen">Full screen ↗</button>
+    <button id="prev" aria-label="Previous step">◀ Back</button>
+    <button id="next" class="primary" aria-label="Next step">Next ▶</button>
+  </div>
+</header>
+<div class="slider">
+  <label for="range" class="sub" style="color:var(--muted);font-size:13px">Step</label>
+  <div class="track"><input id="range" type="range" min="0" max="1" value="0"><div id="prog" aria-hidden="true"></div></div>
+  <span class="pct" id="pct"></span>
+  <button id="resume" type="button" hidden title="Go to the first step not yet done">Resume ▶</button>
+</div>
+
+<main>
+  <section id="introView" class="intro">
+    <div class="panel">
+      <img src="../img/render-bonsai.webp" id="cover" width="2200" height="1760" alt="Finished model: a Lego bonsai with a looped tan trunk, brown branches and green leaves at many angles, in a sand green pot">
+    </div>
+    <div class="panel">
+      <h2>Before you start</h2>
+      <p>A bonsai at life size, modelled on photos of a real ficus whose trunk ties itself into a loop. Trunk and branches are built from small plates, one plate layer per step. 265 of the leaves sit on hinges, so each can be tilted; the angles we chose are listed, and yours can differ.</p>
+      <div class="facts">
+        <div class="fact"><b>3,370</b><span>pieces</span></div>
+        <div class="fact"><b>45 cm</b><span>to the highest leaf</span></div>
+        <div class="fact"><b>38 × 24 cm</b><span>width × depth</span></div>
+        <div class="fact"><b>≈ 1.8 kg</b><span>weight</span></div>
+        <div class="fact"><b>219</b><span>steps</span></div>
+      </div>
+      <h3>How it goes together</h3>
+      <ol>
+        <li><b>Pot, trunk and branches</b>, layer by layer from the table up. A part that hangs lower than the place it is held from (the bottom of the loop, some branch ends) is a <b>sub-build</b>, lettered A to T: put it together on the table, then press it onto the tree.</li>
+        <li><b>Leaves</b>, in 73 clusters, F1 to F73, each built on the table and pressed on from above. A cluster that a later branch will cover goes on just before that branch; the others wait until the wood is finished.</li>
+        <li>A small <b>temporary prop</b> stands under the loop while it is being built, and comes out later. It takes four 2×2 bricks and two 2×2 tiles in any colour, not counted in the parts list.</li>
+      </ol>
+      <p>The branches reach out sideways. When you press something onto one, hold a finger under it.</p>
+      <p>We checked the plan by calculation: every piece is held at every step, the wood carries its own weight with room to spare, and nothing collides. Nobody has built it yet, so tell us where it's fiddly.</p>
+      <h3>Reading a step</h3>
+      <ul>
+        <li>New pieces are in full colour with outlines; earlier ones are faded. On the map, seen from above with the front at the bottom, new pieces are in full colour, and dashed outlines show the layer below. The numbers count studs from the far-left corner.</li>
+        <li>A <span style="color:#0b5ea8;font-weight:600">blue dashed outline</span> is a plate with nothing under it: press it onto the underside of the new plate above it first, then put that plate on.</li>
+        <li>A <span style="color:#7a3fc0;font-weight:600">purple outline</span> is a sub-build or leaf cluster going on.</li>
+        <li>On a slope, the small arrow points to its high side. A piece without stud circles is a tile.</li>
+        <li>Tap a piece on the map once you've placed it. When all are marked, or you press <b>Done</b>, the step counts as done, and <b>Resume</b> takes you to the first step that isn't. The marks stay on this device.</li>
+      </ul>
+      <p style="margin-top:14px"><button class="primary" id="begin-btn">Start with step 1 ▶</button></p>
+      <h3>Parts</h3>
+      <p>84 kinds of piece and colour. <a href="parts.csv" download>Download the list (CSV)</a></p>
+      <table class="bom" id="bom"></table>
+      <p class="ordering"><b>Ordering.</b> The smaller number adds about 5% spares (at least 2). We found listings for the unusual colour and part combinations on Brick Owl, but did not check stock or prices. The dark brown bricks are hidden inside the pot, so any colour will do for them. Reddish brown and dark brown look alike in dim light: keep them in separate bags.</p>
+    </div>
+  </section>
+  <section id="stepView" class="hidden" style="display:grid;gap:14px">
+    <div class="panel stephead">
+      <div class="stepnum" id="stepnum"></div>
+      <div class="parts" id="parts"></div>
+      <div class="layerdone" id="layerdone"></div>
+    </div>
+    <div class="views">
+      <div class="panel view">
+        <h2 id="shottitle"></h2>
+        <img id="shot" alt="" width="1100" height="880">
+        <div id="belowwrap" class="hidden" style="display:grid;gap:6px"><h2 id="belowtitle"></h2><img id="below" alt="" width="1100" height="880"></div>
+      </div>
+      <div class="panel view">
+        <h2><span id="maptitle"></span><button id="zoom" aria-pressed="false">Zoom</button></h2>
+        <div class="mapwrap" id="mapwrap"></div>
+        <div class="front">▼ Front: the side the cover picture is taken from</div>
+        <div class="info" id="info"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+    <div class="panel todo" id="todo"></div>
+  </section>
+</main>
+<script src="../schemes.js?v=2026-12-30b"></script>
+<script src="data.js?v=2026-12-30b"></script>
+<script>
+const D = BONSAI, LS = LEGO_SCHEMES, $ = id => document.getElementById(id), N = D.pages.length, NY = D.ny;
+const bricks = D.bricks.map(([x, y, z, t, c], n) => { const [w, h, H, s] = D.types[t]; return { x, y, z, t, c, n, w, h, H, s: s || {}, k: s && s.s, hex: D.colors[c][0], name: D.names[t][0] }; });
+const pages = D.pages, B_ = n => bricks[n], hinged = b => b.k === "arm" || b.k === "leaf";
+pages.forEach((p, i) => { p.i = i; p.ids = (p.ids || []).map(B_); p.up = (p.up || []).map(B_); p.uids = (p.uids || []).map(B_); p.items = p.ids.concat(p.up); });
+const placed = []; pages.forEach(p => { if (p.t !== "unit") p.items.concat(p.uids).forEach(b => placed[b.n] = p.i); });
+const chapter = p => p.t === "leaves" ? "leaves" : p.t === "unit" ? "sub-build" : p.t[0] === "p" ? "temporary prop" : p.k < 20 ? "pot" : "trunk and branches";
+const light = h => LS.light(h), dark = h => [1, 3, 5].reduce((s, i, q) => s + parseInt(h.slice(i, i + 2), 16) * [.3, .59, .11][q], 0) < 75;
+const fadeOf = h => light(h) ? "#f4f4f2" : LS.mix(h, "#ffffff", 0.62), fadeEdge = h => light(h) ? "#b5b5b2" : LS.mix(fadeOf(h), "#000000", 0.22);
+const lineOf = h => dark(h) ? LS.mix(h, "#ffffff", 0.55) : LS.edge(h);
+const LEAFP = (() => { const h = [[.42, .42], [.42, -.45], [1, -.42], [1.48, -.85], [1.2, -1.25], [1.48, -1.75], [1.15, -2.3], [.62, -2.35], [.45, -2.95], [0, -3.45]]; return h.concat(h.slice(0, -1).reverse().map(p => [-p[0], p[1]])); })();
+const turn = (p, d) => { let [x, y] = p; for (let i = 0; i < d; i++) [x, y] = [-y, x]; return [x, y]; };
+// a piece from above, at svg position (X, Y) = its far-left corner
+function shapeSVG(b, X, Y, fill, stroke, dash, studs) {
+  const sw = dash ? 0.13 : 0.11, at = `fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${dash ? ' stroke-dasharray="0.45 0.3"' : ""}`, w = b.w, h = b.h, cx = X + w / 2, cy = Y + h / 2;
+  const sc = dark(fill === "none" ? "#ffffff" : fill[0] === "#" ? fill : "#ffffff") ? "rgba(255,255,255,.4)" : "rgba(0,0,0,.3)", st = (x, y) => `<circle cx="${x}" cy="${y}" r="0.3" fill="none" stroke="${sc}" stroke-width="0.07"/>`;
+  if (b.k === "round") return `<circle cx="${cx}" cy="${cy}" r="0.44" ${at}/>` + (studs ? st(cx, cy) : "");
+  if (b.k === "oval" || b.k === "leaf") return `<rect x="${X + .05}" y="${Y + .05}" width="${w - .1}" height="${h - .1}" rx="${Math.min(w, h) / 2 - .05}" ${at}/>`;
+  if (b.k === "leaves") { const q = LEAFP.map(p => turn(p, b.s.d)).map(p => `${(cx + p[0]).toFixed(2)},${(cy - p[1]).toFixed(2)}`).join(" "); return `<polygon points="${q}" ${at}/>` + (studs ? st(cx, cy) : ""); }
+  let s = `<rect x="${X + .05}" y="${Y + .05}" width="${w - .1}" height="${h - .1}" rx="0.18" ${at}/>`;
+  if (b.k === "slope") { const p = [[-.22, .2], [.24, 0], [-.22, -.2]].map(p => turn(p, b.s.d)); return s + (studs ? `<polyline points="${p.map(p => `${cx + p[0]},${cy - p[1]}`).join(" ")}" fill="none" stroke="${stroke}" stroke-width="0.12"/>` : ""); }
+  if (b.k === "clip") { const p = [turn([.45, -.25], b.s.d), turn([.72, .25], b.s.d)]; s += `<rect x="${Math.min(cx + p[0][0], cx + p[1][0])}" y="${Math.min(cy - p[0][1], cy - p[1][1])}" width="${Math.abs(p[0][0] - p[1][0])}" height="${Math.abs(p[0][1] - p[1][1])}" fill="${fill}" stroke="${stroke}" stroke-width="0.08"/>`; }
+  if (studs && b.k !== "tile") for (let a = 0; a < w; a++) for (let c = 0; c < h; c++) s += st(X + a + .5, Y + c + .5);
+  return s;
+}
+const PURPLE = "#7a3fc0";
+const KIND = {
+  ref: b => ["none", fadeEdge(b.hex), 1, 0], old: b => [fadeOf(b.hex), fadeEdge(b.hex), 0, 1], top: b => [b.hex, lineOf(b.hex), 0, 1],
+  below: () => ["rgba(30,143,230,.30)", "#0b5ea8", 1, 0], attach: b => [b.hex, PURPLE, 0, 1], hang: () => ["none", PURPLE, 1, 0],
+};
+let PLACED = new Set();
+function brickSVG(b, kind) {
+  const X = b.x, Y = NY - b.y - b.h, tap = kind === "top" || kind === "below", done = tap && PLACED.has(b.n), [f, s, d, st] = (done ? KIND.old : KIND[kind])(b);
+  let o = shapeSVG(b, X, Y, f, s, d, st);
+  if (kind === "attach") o += `<rect x="${X + .1}" y="${Y + .1}" width="${b.w - .2}" height="${b.h - .2}" rx=".2" fill="none" stroke="${PURPLE}" stroke-width=".22"/>`;
+  if (done) { const cx = X + b.w / 2, cy = Y + b.h / 2, q = Math.min(b.w, b.h) * .32; o += `<path d="M${cx - q} ${cy}L${cx - q * .25} ${cy + q * .75}L${cx + q} ${cy - q * .75}" fill="none" stroke="#1e1810" stroke-width="${Math.max(.14, q * .3)}" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  return tap ? `<g data-n="${b.n}" style="cursor:pointer">${o}</g>` : o;
+}
+const boxOf = (list, m) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; list.forEach(b => { const e = b.k === "leaves" ? 3 : 0; x0 = Math.min(x0, b.x - e); x1 = Math.max(x1, b.x + b.w + e); y0 = Math.min(y0, NY - b.y - b.h - e); y1 = Math.max(y1, NY - b.y + e); }); return [x0 - m, y0 - m, x1 + m, y1 + m]; };
+function grid([x0, y0, x1, y1], step) {
+  let s = `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="#f7f9fb" stroke="#c3cfd9" stroke-width=".1"/>`; const f = v => Math.ceil(v / step) * step, fs = (x1 - x0) / 38 + .15;
+  for (let x = f(x0); x <= x1; x += step) s += `<path d="M${x} ${y0}V${y1}" stroke="#c3cfd9" stroke-width=".07"/><text x="${x}" y="${y0 - fs * .5}" font-size="${fs}" text-anchor="middle" fill="#5b6875" font-family="monospace">${x}</text>`;
+  for (let y = f(y0); y <= y1; y += step) s += `<path d="M${x0} ${y}H${x1}" stroke="#c3cfd9" stroke-width=".07"/><text x="${x0 - fs * .4}" y="${y + fs * .35}" font-size="${fs}" text-anchor="end" fill="#5b6875" font-family="monospace">${y}</text>`;
+  return s;
+}
+const open = ([x0, y0, x1, y1], pad, extra = "") => `<svg viewBox="${x0 - pad} ${y0 - pad} ${x1 - x0 + pad * 1.7} ${y1 - y0 + pad * 1.3}" role="img" ${extra}>`;
+const visible = b => !hinged(b);
+function window_(list) { let [x0, y0, x1, y1] = boxOf(list, 2); const need = 24 - (x1 - x0); if (need > 0) { x0 -= Math.ceil(need / 2); x1 += Math.ceil(need / 2); } const nh = 12 - (y1 - y0); if (nh > 0) { y0 -= Math.ceil(nh / 2); y1 += Math.ceil(nh / 2); } return [x0, y0, x1, y1]; }
+function layerMap(p, attach) {   // attach: the pieces of a cluster that touch the tree
+  const k = p.k, was = bricks.filter(b => visible(b) && placed[b.n] < p.i), ref = was.filter(b => b.z + b.H === k), old = was.filter(b => b.z <= k && b.z + b.H > k);
+  const mine = attach || p.items.concat(p.uids), w = window_(mine.filter(visible).concat(attach ? [] : ref.concat(old))), sel = attach ? ref.concat(old).filter(b => b.x + b.w > w[0] && b.x < w[2] && NY - b.y > w[1] && NY - b.y - b.h < w[3]) : ref.concat(old);
+  const inn = sel.filter(b => attach ? b.x >= w[0] && b.x + b.w <= w[2] && NY - b.y <= w[3] && NY - b.y - b.h >= w[1] : 1);
+  let s = open(w, (w[2] - w[0]) / 22 + .6, 'aria-label="Map from above"') + grid(w, 2);
+  // for a cluster: the tree below as seen from above, paler the lower it is
+  if (attach) was.filter(b => b.z + b.H < k && b.z >= Math.max(0, k - 40) && b.k !== "leaves" && b.x >= w[0] && b.x + b.w <= w[2] && NY - b.y <= w[3] && NY - b.y - b.h >= w[1]).sort((a, b) => a.z - b.z).forEach(b => { const t = .93 - .18 * Math.max(0, 1 - (k - b.z) / 20); s += shapeSVG(b, b.x, NY - b.y - b.h, LS.mix(b.hex, "#ffffff", t), LS.mix(b.hex, "#ffffff", t - .12), 0, 0); });
+  inn.filter(b => ref.includes(b)).forEach(b => s += attach ? shapeSVG(b, b.x, NY - b.y - b.h, fadeOf(b.hex), fadeEdge(b.hex), 0, 1) : brickSVG(b, "ref")); inn.filter(b => old.includes(b)).forEach(b => s += brickSVG(b, "old"));
+  if (attach) attach.forEach(b => s += brickSVG(b, "attach"));
+  else {
+    p.ids.filter(visible).forEach(b => s += brickSVG(b, "top"));
+    p.uids.filter(b => b.z === k).forEach(b => s += brickSVG(b, "attach")); p.uids.filter(b => b.z < k).forEach(b => s += brickSVG(b, "hang"));
+    p.up.forEach(b => s += brickSVG(b, "below"));
+  }
+  return s + "</svg>";
+}
+const DIRS = ["right", "back", "left", "front"], SIDE = { 24: "the front", "-30": "the front left", 90: "the right", 150: "the back right", 204: "the back", 270: "the left" };
+const cellsOf = b => { const o = []; for (let a = 0; a < b.w; a++) for (let c = 0; c < b.h; c++) o.push(`${b.x + a},${b.y + c}`); return o; };
+// a group built on the table: one small map per layer, from the bottom up; hinged leaves are numbered on their clips
+function minis(p) {
+  const list = p.ids.filter(visible), w = boxOf(list, .6), zs = [...new Set(list.map(b => b.z))].sort((a, b) => a - b), clips = list.filter(b => b.k === "clip"), px = Math.max(20, Math.min(34, 250 / (w[2] - w[0])));
+  const roof = z => new Set(list.filter(b => b.z + b.H === z).flatMap(cellsOf));
+  return `<div class="minis">` + zs.map((z, i) => {
+    const below = roof(z), W = Math.round((w[2] - w[0] + .8) * px); let s = open(w, .4, `style="width:${W}px" aria-label="Layer ${i + 1}"`) + `<rect x="${w[0]}" y="${w[1]}" width="${w[2] - w[0]}" height="${w[3] - w[1]}" fill="#f7f9fb" stroke="#c3cfd9" stroke-width=".06"/>`;
+    list.filter(b => b.z + b.H === z).forEach(b => s += brickSVG(b, "ref"));
+    list.filter(b => b.z === z).forEach(b => { const free = i > 0 && !cellsOf(b).some(c => below.has(c)); s += brickSVG(b, "top"); if (free) s += `<rect x="${b.x + .12}" y="${NY - b.y - b.h + .12}" width="${b.w - .24}" height="${b.h - .24}" fill="rgba(30,143,230,.25)" stroke="#1e8fe6" stroke-width=".16" stroke-dasharray=".45 .3" pointer-events="none"/>`;
+      if (b.k === "clip") { const n = clips.indexOf(b) + 1; s += `<circle cx="${b.x + .5}" cy="${NY - b.y - .5}" r=".36" fill="#fff" pointer-events="none"/><text x="${b.x + .5}" y="${NY - b.y - .27}" font-size=".62" text-anchor="middle" fill="#1e1810" font-family="monospace" pointer-events="none">${n}</text>`; } });
+    return `<div class="mini">${s}</svg><span>layer ${i + 1}</span></div>`;
+  }).join("") + `</div>`;
+}
+const leavesOf = p => p.ids.filter(b => b.k === "clip").map(c => ({ c, l: p.ids.find(b => b.k === "leaf" && b.n > c.n && b.n <= c.n + 2) }));
+function icon(b, u = 9) {
+  let q = b, w = b.w, h = b.h; if (b.k === "leaf") { w = b.s.L; h = b.s.W; q = { ...b, w, h }; } if (b.k === "arm") { w = 2; h = 1; q = { ...b, w, h, k: null, s: {} }; } if (h > w && b.k !== "leaves") { [w, h] = [h, w]; q = { ...q, w, h }; }
+  if (b.k === "leaves") { q = { ...b, s: { d: 0 } }; return `<svg viewBox="-1.2 -.2 3.4 4.4" style="width:${3.4 * u}px;height:${4.4 * u}px">${shapeSVG(q, 0, 0, b.hex, lineOf(b.hex), 0, 0)}</svg>`; }
+  if (b.k === "clip" || b.k === "slope") q = { ...b, s: { d: 0 } };
+  const bar = b.k === "arm" ? `<path d="M-.05 .25H-.35M-.05 .75H-.35M-.35 .1V.9" stroke="${b.hex}" stroke-width=".2" fill="none"/>` : "", ex = b.k === "arm" ? .5 : 0, er = b.k === "clip" ? .3 : 0, U = Math.min(u, 46 / (w + ex + er));
+  return `<svg viewBox="${-ex - .05} -.05 ${w + ex + er + .1} ${h + .1}" style="width:${(w + ex + er) * U}px;height:${h * U}px" aria-hidden="true">${bar}${shapeSVG(q, 0, 0, b.hex, lineOf(b.hex), 0, 1)}</svg>`;
+}
+const leafTable = L => !L.length ? "" : `<table class="leaft"><tr><th>leaf</th><th>size</th><th>points to the</th><th>tilt</th></tr>` +
+      L.map(({ c, l }, i) => `<tr><td>${i + 1}</td><td>${l.s.W}×${l.s.L}, ${D.colors[l.c][1]}${l.s.S ? `, overhanging on its ${l.s.S > 0 ? "left" : "right"}` : ""}</td><td>${DIRS[c.s.d]}</td><td>${l.s.a ? Math.abs(l.s.a) + "° " + (l.s.a > 0 ? "up" : "down") : "level"}</td></tr>`).join("") + `</table>`;
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, hashOf = p => `#step-${p.i + 1}`, pic = (k, i) => `steps/${k}_${String(i + 1).padStart(3, "0")}.webp`;
+// progress: tapped pieces and finished steps, kept on this device
+const KEY = "lego-bonsai:" + location.pathname; let MARK = {}; try { MARK = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(MARK)); } catch (_) {} };
+const isDone = p => MARK[p.i] === 1, started = p => MARK[p.i] !== undefined;
+let page = -1;
+function progressUI() {
+  const st = pages.map(p => isDone(p) ? 2 : started(p) ? 1 : 0), col = ["transparent", "rgba(184,88,32,.38)", "#B85820"], seg = []; let i = 0;
+  while (i < N) { let j = i; while (j + 1 < N && st[j + 1] === st[i]) j++; seg.push(`${col[st[i]]} ${Math.max(0, (i + .5) / N * 100).toFixed(2)}%`, `${col[st[i]]} ${Math.min(100, (j + 1.5) / N * 100).toFixed(2)}%`); i = j + 1; }
+  $("prog").style.background = `linear-gradient(to right, ${seg.join(", ")}), var(--line)`;
+  const next = st.findIndex(v => v !== 2); $("resume").hidden = !st.some(v => v) || next < 0 || next === page; $("resume").onclick = () => show(next);
+}
+const cum = []; pages.reduce((a, p) => cum[p.i] = a + (p.t === "unit" || p.t === "leaves" ? p.ids.length : p.items.length), 0);
+function text(p) {
+  const n = p.i + 1;
+  if (p.t === "propin") return `<h3>Put in the temporary prop</h3><p>The bottom of the loop is about to go on, and it reaches out over the soil. Until the loop closes, a small column holds it up. In any colours: press a 2×2 tile onto the soil at columns ${D.prop.x + 1} and ${D.prop.x + 2}, rows ${NY - D.prop.y - 1} and ${NY - D.prop.y} (red on the map), stack four 2×2 bricks, put another 2×2 tile on top, and stand the column on the first tile. It isn't clipped to anything, so it slides out later.</p>`;
+  if (p.t === "propout") return `<h3>Take out the prop</h3><p>The loop has joined the trunk again and holds itself. Slide the column out from under it, and lift the tile off the soil.</p>`;
+  if (p.t === "unit") { const at = pages.find(q => q.i > p.i && (q.units || []).includes(p.name)); return `<h3>Sub-build ${p.name}</h3><p>Build this part on the table, one layer after another as on the small maps, from the bottom up. Each map's dashed outlines are the layer below it.${/1e8fe6/.test($("mapwrap").innerHTML) ? " Pieces with a blue dashed edge have nothing under them: press them on from below once the next layer holds them, or hold them in place as you add it." : ""}</p><p>Then put it aside: it goes onto the tree in step ${at.i + 1}.</p>`; }
+  if (p.t === "leaves") {
+    const L = leavesOf(p), early = pages.some(q => q.i > p.i && q.t === "layer");
+    let s = `<h3>Leaf cluster ${p.name}</h3><p>Build it on the table from the bottom layer up, then press it onto the tree at the purple place on the larger map${early ? "; a branch will cover it soon" : ""}. Hold a finger under the branch as you press.</p>`;
+    if (L.length) s += `<p>Each hinged leaf is three pieces: the 1×1 plate with a clip in the cluster, a 1×2 plate whose bar snaps into the clip, and the leaf tile on that plate, its inner end level with the plate's bar end. Fold the leaves up while you press the cluster on, then tilt them as in the table under the maps.</p>` + (L.some(q => q.l.s.S) ? `<p>Left and right here are as seen from the middle of the cluster, looking out along the leaf. The angles are only a suggestion.</p>` : `<p>The angles are only a suggestion.</p>`);
+    if (p.i === N - 1) s += `<p><b>Done.</b> Turn the tree slowly and nudge the leaves until you like it.</p>`;
+    return s;
+  }
+  const own = p.ids.length; let s = `<h3>${p.k < 20 ? "Pot" : "Tree"}, layer ${p.k + 1}</h3>`;
+  if (p.k === 0) s += `<p>Set out these ${plural(own, "piece")} on the table as on the map. They form the tray; the next layer joins them.</p>`;
+  else if (own) s += `<p>Place the ${plural(own, "piece")} on top, in any order.</p>`;
+  if (p.up.length) s += `<p>${p.up.length === 1 ? "One plate hangs" : p.up.length + " pieces hang"} under this layer (blue): press ${p.up.length === 1 ? "it" : "each"} onto the underside of the new plate above it before you put that plate on. The second picture shows them from underneath.</p>`;
+  if (p.units) s += `<p>Take sub-build${p.units.length > 1 ? "s" : ""} ${p.units.join(" and ")} and press ${p.units.length > 1 ? "them" : "it"} on from above, so that the top plates land on the places outlined in purple. The dashed purple outlines are the lower pieces, hanging beside or below what is there.${p.k === 39 ? " Its lowest plates come to rest on the prop." : ""}</p>`;
+  if (p.ids.some(hinged)) { const l = p.ids.find(b => b.k === "leaf"); s += `<p>The 1×1 plate with a clip at the tip of the left branch carries the one ${D.colors[l.c][1]} leaf: snap the bar of the 1×2 plate into the clip, press the leaf tile onto that plate, and tilt it about ${Math.abs(l.s.a)}° ${l.s.a > 0 ? "up" : "down"}.</p>`; }
+  if (p.k >= 39 && own) s += `<p>Hold a finger under any arm you press on.</p>`;
+  return s;
+}
+function show(i) {
+  i = Math.max(-1, Math.min(N - 1, i)); page = i; $("range").value = i + 1; progressUI();
+  $("prev").disabled = i < 0; $("next").disabled = i >= N - 1; $("introView").classList.toggle("hidden", i >= 0); $("stepView").classList.toggle("hidden", i < 0);
+  $("pct").textContent = i < 0 ? "start" : `${cum[i] > bricks.length ? bricks.length : cum[i]} / ${bricks.length}`;
+  const h = i < 0 ? "" : hashOf(pages[i]); if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
+  if (i < 0) return;
+  const p = pages[i], tap = p.t === "layer" || p.t === "unit" || p.t === "leaves"; PLACED = new Set(MARK[i] === 1 ? p.items.map(b => b.n) : MARK[i] || []);
+  $("stepnum").innerHTML = `${i + 1}<small>/ ${N} · ${p.t === "leaves" ? "leaf cluster " + p.name : p.t === "unit" ? "sub-build " + p.name : chapter(p)}</small>`;
+  const g = {}; p.items.forEach(b => (g[b.c + b.name] ||= []).push(b));
+  $("parts").innerHTML = p.t === "propin" ? `<div class="part">any colour: 2×2 brick × 4, 2×2 tile × 2</div>` : Object.values(g).sort((a, b) => a[0].c - b[0].c || a[0].name.localeCompare(b[0].name)).map(l => `<div class="part">${icon(l[0])}<span class="pz">${D.colors[l[0].c][1]}<br>${l[0].name.split(",")[0]}</span>× ${l.length}</div>`).join("");
+  $("layerdone").innerHTML = `<span class="act">` + (isDone(p) ? `<span class="done">✓ Done</span><button type="button" id="dn">undo</button>` : `<button type="button" class="primary" id="dn">Done</button>`) + `</span>`;
+  $("dn").onclick = () => { if (isDone(p)) delete MARK[i]; else MARK[i] = 1; save(); show(i); };
+  const alone = p.t === "unit" || p.t === "leaves"; $("shot").src = pic(alone ? "alone" : "step", i);
+  $("shottitle").textContent = p.t === "unit" ? `Sub-build ${p.name}, on the table` : p.t === "leaves" ? `Cluster ${p.name}, on the table` : "The tree after this step"; $("shot").alt = $("shottitle").textContent;
+  const two = p.t === "leaves" || p.up.length; $("belowwrap").classList.toggle("hidden", !two);
+  if (two) { $("below").src = pic(p.t === "leaves" ? "step" : "under", i); $("belowtitle").textContent = p.t === "leaves" ? `In place, seen from ${SIDE[p.az === undefined ? 24 : p.az]}` : "From underneath: the plates to press on first, in blue"; $("below").alt = $("belowtitle").textContent; }
+  $("maptitle").textContent = p.t === "leaves" ? "Layer by layer, and where it goes" : p.t === "unit" ? "Layer by layer, from above" : p.t === "layer" ? `Layer ${p.k + 1} from above` : "Where the prop stands";
+  if (p.t === "layer") $("mapwrap").innerHTML = layerMap(p);
+  else if (p.t === "unit") $("mapwrap").innerHTML = minis(p);
+  else if (p.t === "leaves") {
+    const tops = new Set(bricks.filter(b => visible(b) && placed[b.n] < i).flatMap(b => cellsOf(b).map(c => c + "," + (b.z + b.H)))), at = p.ids.filter(b => visible(b) && cellsOf(b).some(c => tops.has(c + "," + b.z)));
+    $("mapwrap").innerHTML = minis(p) + `<div class="maphead">On the tree:</div>` + layerMap({ ...p, k: Math.min(...at.map(b => b.z)) }, at) + `<div style="padding:4px 10px 8px">${leafTable(leavesOf(p))}</div>`;
+  } else { const q = { x: D.prop.x, y: D.prop.y, z: D.prop.z, w: 2, h: 2, H: 1, s: {}, k: "tile", hex: "#e0402a", n: -1, t: 0 }; $("mapwrap").innerHTML = layerMap({ ...p, k: D.prop.z }, [q]); }
+  const zoomable = p.t !== "unit"; $("zoom").hidden = !zoomable; if (!zoomable) $("mapwrap").classList.remove("zoom");
+  const tot = p.items.filter(visible).length, m = PLACED.size; $("info").innerHTML = !tap || !tot ? "" : isDone(p) ? "" : m ? `${m} of ${tot} placed` : "Tap a piece on the map once you've placed it.";
+  const sw = (bg, bd) => `<span class="sw" style="background:${bg};border:${bd}"></span>`; let lg = "";
+  if (p.t === "layer") { if (p.ids.length) lg += `<span>${sw(p.ids[0].hex, "1px solid #1e1810")}new: place on top</span>`; if (p.up.length) lg += `<span>${sw("rgba(30,143,230,.3)", "1.5px dashed #0b5ea8")}press on from below first</span>`; if (p.units) lg += `<span>${sw("#fff", "2px solid " + PURPLE)}sub-build ${p.units.join(", ")}</span><span>${sw("none", "1.5px dashed " + PURPLE)}its lower pieces</span>`; lg += `<span>${sw("none", "1px dashed #a99")}layer below</span>`; if (p.items.some(b => b.k === "slope")) lg += `<span>› points to a slope's high side</span>`; }
+  if (p.t === "leaves") lg = `<span>${sw("#fff", "2px solid " + PURPLE)}where ${p.name} clips on</span><span>pale: the tree below</span>` + (leavesOf(p).length ? `<span>numbers: hinged leaves, see the table</span>` : "");
+  $("legend").innerHTML = lg; $("todo").innerHTML = text(p);
+  [i + 1, i + 2].forEach(j => { if (pages[j]) new Image().src = pic(pages[j].t === "unit" || pages[j].t === "leaves" ? "alone" : "step", j); });
+}
+$("mapwrap").addEventListener("click", e => { const g = e.target.closest("g[data-n]"); if (!g || page < 0) return; const p = pages[page], n = +g.dataset.n; if (PLACED.has(n)) PLACED.delete(n); else PLACED.add(n);
+  const need = p.items.filter(visible); if (need.every(b => PLACED.has(b.n))) MARK[page] = 1; else if (PLACED.size) MARK[page] = [...PLACED].filter(n => visible(B_(n))); else delete MARK[page];
+  save(); const w = $("mapwrap"), l = w.scrollLeft; show(page); w.scrollLeft = l; });
+$("bom").innerHTML = D.parts.map(([c, n, no, q], i) => { const b = bricks.find(b => b.c === c && D.names[b.t][0] === n);
+  return (i && D.parts[i - 1][0] === c ? "" : `<tr><td class="cn" colspan="3">${D.colors[c][1]}</td></tr>`) + `<tr><td class="ic">${icon(b, 8)}</td><td>${n}<span class="no">${no}</span></td><td>${q}<span class="spare">order ${q + Math.max(2, Math.ceil(q * .05))}</span></td></tr>`; }).join("");
+$("range").max = N; $("prev").onclick = () => show(page - 1); $("next").onclick = () => show(page + 1); $("begin-btn").onclick = () => show(0); $("range").oninput = e => show(+e.target.value - 1);
+const LB = document.createElement("div"); LB.id = "lightbox"; LB.innerHTML = '<img alt="">'; document.body.appendChild(LB);
+["shot", "below", "cover"].forEach(id => $(id).addEventListener("click", e => { const img = e.currentTarget, r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, W = Math.max(img.naturalWidth, r.width * 2.2), H = W * img.naturalHeight / img.naturalWidth, big = LB.firstChild; big.src = img.src; big.alt = img.alt; big.style.width = W + "px"; big.style.height = H + "px"; LB.classList.add("open"); LB.scrollLeft = fx * W - innerWidth / 2; LB.scrollTop = fy * H - innerHeight / 2; }));
+LB.addEventListener("click", () => LB.classList.remove("open"));
+$("zoom").onclick = e => { const z = $("mapwrap").classList.toggle("zoom"); e.target.setAttribute("aria-pressed", z); e.target.textContent = z ? "Fit" : "Zoom"; };
+addEventListener("keydown", e => { if (e.key === "Escape") LB.classList.remove("open"); if (e.target.tagName === "INPUT") return; if (e.key === "ArrowRight") show(page + 1); if (e.key === "ArrowLeft") show(page - 1); });
+const fromHash = () => { const m = location.hash.match(/^#step-(\d+)$/); show(m ? +m[1] - 1 : -1); }; addEventListener("hashchange", fromHash); fromHash();
+(function () {   // "Full screen": the steps on their own in a new tab (?view=full)
+  const btn = $("fullview"), full = new URLSearchParams(location.search).get("view") === "full", root = document.documentElement; if (full) { root.classList.add("fullview"); if (page < 0) show(0); }
+  const can = !!(root.requestFullscreen && document.fullscreenEnabled), label = () => { btn.textContent = !full ? "Full screen ↗" : document.fullscreenElement ? "Exit full screen" : "⛶ Full screen"; }; btn.hidden = full && !can;
+  btn.onclick = () => { if (!full) { const q = new URLSearchParams(location.search); q.delete("_v"); q.set("view", "full"); window.open(location.pathname + "?" + q + location.hash, "_blank"); } else if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(() => {}); };
+  document.addEventListener("fullscreenchange", label); label();
+})();
+</script>
+</body>
+</html>
