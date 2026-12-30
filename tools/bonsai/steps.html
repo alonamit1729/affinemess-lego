@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- Step pictures for the Bonsai instructions (and the cards): reads ../../bonsai/data.js. shoot.js calls
+     draw(page, kind, opts) and takes a screenshot. kind: step (the model after page n, its new pieces in full colour with
+     outlines), under (the pieces pressed on from below, in blue, seen from underneath), alone (a group on the table),
+     all (the finished tree). ?w=&h= size. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#eeeae2}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script src="../../lego-pieces.js"></script><script src="../../bonsai/data.js"></script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+const Q = new URLSearchParams(location.search), W = +Q.get('w') || 1100, H = +Q.get('h') || 880;
+const D = window.BONSAI, ST = 8, PL = 3.2, CX = D.nx / 2, CY = D.ny / 2;
+const lerp = (h, to, t) => '#' + new THREE.Color(h).lerp(new THREE.Color(to), t).getHexString();
+const fade = h => lerp(h, '#ffffff', 0.6);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping; document.body.appendChild(renderer.domElement);
+const pos = (x, y, z) => new THREE.Vector3((x - CX) * ST, z * PL, -(y - CY) * ST);
+const geos = {}, edges = {}, geo = t => geos[t] ||= LEGO_PIECES.geometry(THREE, ...[D.types[t][0], D.types[t][1], D.types[t][3], D.types[t][2]]);
+const edge = t => edges[t] ||= (() => { const [w, h, H_, s] = D.types[t];
+  if (s && s.s !== 'tile' && s.s !== 'clip') return new THREE.EdgesGeometry(geo(t), 40);
+  const g = new THREE.BoxGeometry(w * ST - .2, H_ * PL - .1, h * ST - .2); g.translate(0, H_ * PL / 2, 0); return new THREE.EdgesGeometry(g); })();
+const mat = new THREE.MeshStandardMaterial({ roughness: 0.42 }), lineM = new THREE.LineBasicMaterial({ color: 0x1e1810 }), lineL = new THREE.LineBasicMaterial({ color: 0xb9b098 });
+const shown = []; D.pages.forEach((p, n) => (p.t === 'unit' ? [] : (p.ids || []).concat(p.up || [], p.uids || [])).forEach(i => (shown[i] = n)));
+const center = i => { const [x, y, z, t] = D.bricks[i], [w, h] = D.types[t]; return pos(x + w / 2, y + h / 2, z); };
+function bbox(ids) { const b = new THREE.Box3(); ids.forEach(i => { const g = geo(D.bricks[i][3]); g.boundingBox || g.computeBoundingBox(); b.union(g.boundingBox.clone().translate(center(i))); }); return b; }
+// how many pixels of page n's new pieces show from azimuth az (degrees), at low resolution
+window.visible = (n, az) => { draw(n, 'step', { az, count: true }); return COUNT; };
+let COUNT = 0; const rt = new THREE.WebGLRenderTarget(275, 220), buf = new Uint8Array(275 * 220 * 4), flat = new THREE.MeshBasicMaterial({ toneMapped: false });
+window.draw = (n, kind, o = {}) => {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#eeeae2');
+  const pg = D.pages[n], under = kind === 'under', alone = kind === 'alone', all = kind === 'all';
+  const news = new Set(all ? [] : alone ? pg.ids : (pg.ids || []).concat(pg.up || [], pg.uids || []));
+  const ups = new Set(under ? pg.up : []);
+  let list = D.bricks.map((_, i) => i);
+  if (alone) list = pg.ids; else if (under) list = [...news]; else if (!all) list = list.filter(i => shown[i] <= n);
+  const by = {}; list.forEach(i => (by[D.bricks[i][3]] ||= []).push(i));
+  const m = new THREE.Matrix4(), col = new THREE.Color();
+  for (const [t, ids] of Object.entries(by)) {
+    const mesh = new THREE.InstancedMesh(geo(t), o.count ? flat : mat, ids.length);
+    ids.forEach((i, q) => {
+      const [x, y, z, , c] = D.bricks[i], p = center(i); m.makeTranslation(p.x, p.y, p.z); mesh.setMatrixAt(q, m);
+      let hex = D.colors[c][0]; const isNew = news.has(i);
+      if (o.count) { mesh.setColorAt(q, col.set(isNew ? '#ff0000' : '#000000')); return; }
+      if (under && ups.has(i)) hex = '#1e8fe6'; else if (under || (!all && !isNew && !o.full)) hex = fade(hex);
+      const v = 0.93 + 0.1 * (((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) >>> 0) / 4294967295;
+      mesh.setColorAt(q, col.set(hex).multiplyScalar(v * (alone && (c === 4 || c === 5) ? 1.7 : all || (isNew && !under) ? 1.15 : 1)));
+      if (isNew && !o.full && (!under || ups.has(i))) { const e = new THREE.LineSegments(edge(t), !under && (c < 2 || c === 4) ? lineL : lineM); e.position.copy(p); scene.add(e); }
+    });
+    mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
+  }
+  if (o.count) lineM.visible = false; else lineM.visible = true; lineL.visible = lineM.visible;
+  const prop = D.pages.findIndex(p => p.t === 'propin'), out = D.pages.findIndex(p => p.t === 'propout');
+  if (kind === 'step' && n >= prop && n < out) {   // the temporary prop: tile, four 2x2 bricks, tile
+    const [px, py, pz] = [PROP.x, PROP.y, PROP.z]; let z = pz;
+    [1, 3, 3, 3, 3, 1].forEach(h => { const g = LEGO_PIECES.geometry(THREE, 2, 2, h === 1 ? { s: 'tile' } : null, h), me = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: n === prop ? '#e0402a' : '#eaa79a', roughness: .45 }));
+      me.position.copy(pos(px + 1, py + 1, z)); me.castShadow = me.receiveShadow = true; scene.add(me); z += h; });
+  }
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.16 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+  if (!under && !alone) scene.add(ground);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b0a4, 1.9));
+  const target = new THREE.Vector3(), box = all || o.whole ? new THREE.Box3(pos(0, 0, 0), pos(D.nx, D.ny, 142)) : kind === 'step' && !news.size ? new THREE.Box3(pos(PROP.x - 4, PROP.y - 4, 18), pos(PROP.x + 6, PROP.y + 6, 36)) : bbox([...news]);
+  box.getCenter(target);
+  const az = (o.az ?? (kind === 'step' && pg.az !== undefined ? pg.az : 24)) * Math.PI / 180, el = (o.el ?? (alone ? 34 : 40)) * Math.PI / 180 * (under ? -1 : 1);
+  // az 0 = from the front (towards +y), growing towards the right
+  const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 6000); cam.position.copy(target).addScaledVector(dir, 2500); cam.lookAt(target); cam.updateMatrixWorld();
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) { const q = new THREE.Vector3(x, y, z).applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
+  let hw = Math.max((x1 - x0) / 2 * 1.14, alone ? 24 : under ? 30 : 105), hh = (y1 - y0) / 2 * 1.14; if (hw / hh > W / H) hh = hw * H / W; else hw = hh * W / H;
+  if (o.half) { hw = o.half; hh = hw * H / W; }
+  Object.assign(cam, { left: (x0 + x1) / 2 - hw, right: (x0 + x1) / 2 + hw, top: (y0 + y1) / 2 + hh, bottom: (y0 + y1) / 2 - hh }); cam.updateProjectionMatrix();
+  const key = new THREE.DirectionalLight(0xfff6ea, 1.7), la = az - 0.75; key.position.copy(target).add(new THREE.Vector3(Math.sin(la) * 500, under ? -700 : 900, Math.cos(la) * 500)); key.target.position.copy(target); scene.add(key.target);
+  key.castShadow = !under; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.3; const s = Math.max(hw, hh) * 1.7; Object.assign(key.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 10, far: 2500 }); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xe8f0ff, 0.7); fill.position.set(400, 200, 300); scene.add(fill);
+  if (o.count) { scene.background = null; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, 275, 220, buf); renderer.setRenderTarget(null);
+    COUNT = 0; for (let q = 0; q < buf.length; q += 4) if (buf[q] > 100) COUNT++; }
+  else renderer.render(scene, cam);
+  scene.traverse(x => { if (x.isInstancedMesh) x.dispose(); }); key.shadow.map && key.shadow.map.dispose();
+  return true;
+};
+const PROP = D.prop;
+window.DONE = true;
+</script>
+</body></html>

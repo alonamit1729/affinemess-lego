@@ -122,6 +122,7 @@ a.am-btn { text-decoration:none; display:inline-block; }
       <button class="am-btn" id="b-drawing-hands">Drawing hands</button>
       <button class="am-btn" id="b-ribbon-knot">Ribbon knot</button>
       <button class="am-btn" id="b-mobius-sculpture">Möbius sculpture</button>
+      <button class="am-btn" id="b-bonsai">Bonsai</button>
     </div>
     <label class="am-label colours">Colours <select class="am-input" id="scheme" aria-label="Colour scheme"></select></label>
     <span class="am-spacer"></span>
@@ -168,7 +169,7 @@ a.am-btn { text-decoration:none; display:inline-block; }
 })();
 /* am-kit v1 END */
 </script>
-<script src="schemes.js?v=2026-12-30a"></script>
+<script src="schemes.js?v=2026-12-30b"></script>
 <script>
 // bricks per role (0 side A, 1 side B, 2 rim, 3 pillar) as [2x4, 2x2]
 // or, for a model with more brick sizes, { size: [count per role] }
@@ -179,6 +180,7 @@ const COUNTS = { mobius: {"2×4": [1303, 0, 0, 143], "2×3": [1211, 0, 0, 0], "2
                  penrose: {"2×4": [601, 0, 128, 0, 2, 8, 8, 8, 3, 8, 8, 8, 9], "2×3": [351, 0, 2, 9, 0, 2, 2, 1, 9, 2, 2, 2, 3], "2×2": [28, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0], "1×4": [31, 23, 49, 27, 3, 3, 2, 4, 0, 2, 2, 5, 0], "1×3": [78, 8, 8, 62, 0, 2, 0, 0, 0, 0, 0, 0, 0], "1×2": [16, 5, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0], "1×1": [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
                  "ribbon-knot": {"2×4": [200, 200, 200, 200], "2×3": [175, 175, 175, 175], "2×2": [46, 46, 46, 46], "1×6": [203, 203, 203, 203], "1×4": [170, 170, 170, 170], "1×3": [158, 158, 158, 158], "1×2": [110, 110, 110, 110], "1×1": [47, 47, 47, 47]},
                  "mobius-sculpture": {"2×4": [1395], "2×2": [137], "1×6": [1009], "1×4": [705], "1×3": [641], "1×2": [339], "1×1": [111]},
+                 bonsai: {"Plate 1×1": [112, 40, 52, 15, 122, 0, 0, 4, 5], "Plate 1×2": [270, 89, 85, 46, 0, 0, 0, 0, 0], "Plate 1×3": [129, 27, 83, 8, 4, 0, 0, 0, 0], "Plate 1×4": [57, 11, 57, 10, 5, 0, 0, 4, 0], "Plate 2×2": [147, 32, 13, 4, 175, 0, 0, 0, 0], "Plate 2×3": [50, 18, 81, 6, 0, 0, 0, 0, 0], "Plate 2×4": [41, 6, 76, 6, 0, 0, 0, 0, 0], "Plate 2×6": [7, 3, 1, 0, 5, 0, 0, 2, 0], "Plate 1×1 with clip": [1, 0, 0, 0, 0, 264, 0, 0, 0], "Plate 1×2 with bar at one end": [1, 0, 0, 0, 264, 0, 0, 0, 0], "Round plate 1×1": [21, 14, 0, 2, 0, 0, 0, 0, 0], "Brick 1×1": [0, 8, 0, 0, 48, 0, 0, 32, 0], "Brick 1×2": [0, 14, 0, 0, 0, 0, 0, 22, 0], "Brick 2×2": [0, 32, 0, 0, 0, 0, 0, 0, 0], "Brick 2×3": [0, 10, 0, 0, 0, 0, 0, 0, 0], "Brick 2×4": [0, 13, 0, 0, 0, 0, 0, 0, 0], "Plate 1×6": [0, 0, 2, 0, 3, 0, 0, 0, 0], "Slope 1×1": [0, 0, 90, 21, 0, 0, 0, 0, 0], "Leaf 1×2": [0, 0, 0, 1, 143, 13, 0, 0, 0], "Plate 2×8": [0, 0, 0, 0, 12, 0, 0, 4, 8], "Plate 4×4": [0, 0, 0, 0, 10, 0, 0, 0, 0], "Tile 1×2": [0, 0, 0, 0, 19, 0, 0, 0, 8], "Tile 1×3": [0, 0, 0, 0, 6, 0, 0, 0, 0], "Tile 1×4": [0, 0, 0, 0, 16, 0, 0, 0, 1], "Plant leaves 4×3": [0, 0, 0, 0, 6, 0, 0, 0, 0], "Leaf 2×2": [0, 0, 0, 0, 0, 114, 0, 0, 0], "Leaf 2×4": [0, 0, 0, 0, 0, 138, 1, 0, 0], "Plate 4×6": [0, 0, 0, 0, 0, 0, 0, 4, 3], "Brick 1×3": [0, 0, 0, 0, 0, 0, 0, 8, 0], "Brick 1×4": [0, 0, 0, 0, 0, 0, 0, 19, 0], "Plate 4×10": [0, 0, 0, 0, 0, 0, 0, 0, 2], "Plate 6×10": [0, 0, 0, 0, 0, 0, 0, 0, 8], "Tile 1×1": [0, 0, 0, 0, 0, 0, 0, 0, 3], "Tile 1×6": [0, 0, 0, 0, 0, 0, 0, 0, 46], "Tile 2×4": [0, 0, 0, 0, 0, 0, 0, 0, 7]},
                  "drawing-hands": {"2×4 plate": [488, 296, 64, 0, 0], "2×3 plate": [177, 73, 44, 0, 0], "2×2 plate": [147, 67, 87, 187, 0], "1×4 plate": [129, 39, 13, 0, 0], "1×3 plate": [153, 60, 28, 0, 0], "1×2 plate": [317, 193, 271, 54, 0], "1×1 plate": [582, 205, 283, 9, 0], "2×4 tile": [8, 4, 0, 0, 0], "2×3 tile": [6, 0, 0, 0, 0], "2×2 tile": [10, 2, 0, 0, 0], "1×4 tile": [19, 19, 0, 0, 28], "1×3 tile": [39, 12, 0, 0, 11], "1×2 tile": [110, 22, 0, 0, 21], "1×1 tile": [364, 116, 0, 0, 14]} };
 function partsRows(name, sc) {
   if (!Array.isArray(COUNTS[name]))   // one row per colour and size
@@ -242,6 +244,11 @@ const MODELS = {
       <p>It stands on its own, with no pillars and no baseplate.</p>
       <table class="facts"><tr><td>Bricks</td><td>4,337</td></tr>__PARTS__
       <tr><td>Size</td><td>60 × 44 × 37 cm</td></tr><tr><td>Layers</td><td>38</td></tr><tr><td>Weight</td><td>≈ 7.6 kg</td></tr></table>` },
+  bonsai: { w: 2200, h: 1760, alt: () => `Photo-real render of a Lego bonsai: a tan trunk with a loop, brown branches, green leaves at many angles, and a sand green pot on a white tray`,
+    html: `<h2>Bonsai</h2>
+      <p>A bonsai at life size, modelled on photos of a real ficus whose trunk ties itself into a loop. The wood is built from small plates, so the curves stay smooth. 265 of its leaves sit on hinges, each tilted its own way, and you can move them.</p>
+      <table class="facts"><tr><td>Pieces</td><td>3,370</td></tr>__PARTS__
+      <tr><td>Size</td><td>38 × 24 × 45 cm</td></tr><tr><td>Steps</td><td>219</td></tr><tr><td>Weight</td><td>≈ 1.8 kg</td></tr></table>` },
   boy: { w: 2225, h: 1780, alt: sc => `Photo-real render of an open Boy's surface in ${LEGO_SCHEMES.distinct(sc).map(c => c.name).join(", ")} bricks`,
     html: `<h2>Boy's surface, opened</h2>
       <p>The real projective plane immersed in space (Bryant–Kusner), with a disc cut out of the top: what's left is a Möbius band. Its edge is the __C2__ rim; the __C4__ bricks trace the double curve, whose three loops meet at the triple point. One side, so one colour: __C0__. It is drawn at one-stud resolution, as a band four studs thick, and the bricks of each layer straddle the joints of the layer below.</p>
@@ -306,6 +313,7 @@ document.getElementById("b-penrose").onclick = () => load("penrose");
 document.getElementById("b-drawing-hands").onclick = () => load("drawing-hands");
 document.getElementById("b-ribbon-knot").onclick = () => load("ribbon-knot");
 document.getElementById("b-mobius-sculpture").onclick = () => load("mobius-sculpture");
+document.getElementById("b-bonsai").onclick = () => load("bonsai");
 document.getElementById("scheme").onchange = e => { const keep = [s, tx, ty]; load(curName, e.target.value); [s, tx, ty] = keep; clamp(); apply(); };
 new ResizeObserver(() => cur && fit()).observe(view);
 load(MODELS[location.hash.slice(1)] ? location.hash.slice(1) : "trefoil");

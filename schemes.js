@@ -44,6 +44,9 @@
       { id: "classic", name: "Red", style: "true", colors: [RED] },
       { id: "gold", name: "Gold", style: "true", colors: [["#f8bb3d", "bright light orange"]] },
     ],
+    bonsai: [   // the bonsai (2026-12-30): roles as in bonsai/data.js (tools/bonsai/export_site.py)
+      { id: "classic", name: "Ficus", style: "true", colors: [["#582a12", "reddish brown"], ["#352100", "dark brown"], TAN, ["#958a73", "dark tan"], ["#184632", "dark green"], ["#237841", "green"], ["#f2cd37", "yellow"], ["#a0bcac", "sand green"], WHITE] },
+    ],
     penrose: [   // Penrose stairs (2026-12-01): 0 walls, 1 parapet, 2 trim (plinth and string course), 3 windows, 4 door,
                  // 5-12 the stair treads, three steps per role, from the lowest step up
       { id: "classic", name: "Tan and white", style: "true", colors: [TAN, TAN, ["#958a73", "dark tan"], BLACK, ["#582a12", "reddish brown"], WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE] },
