@@ -646,7 +646,8 @@ const tracked = p => p.items.length > 0 || !!actOf(p);
 const allMarked = p => p.items.every(b => setOf(p).has(b.n));
 const pageDone = p => tracked(p) && (p.kind === "pillar" ? ACT.has(hashOf(p)) || allMarked(p) : allMarked(p) && (!actOf(p) || ACT.has(hashOf(p))));
 const pageStarted = p => setOf(p).size > 0 || ACT.has(hashOf(p));
-const layerPages = s => pages.filter(p => p.s === s && tracked(p));
+// taking a prop out is not part of the layer: it stays pending until its own Done, so Resume stops at its page
+const layerPages = s => pages.filter(p => p.s === s && p.kind !== "unprop" && tracked(p));
 const layerDone = s => { const L = layerPages(s); return L.length > 0 && L.every(pageDone); };
 function markLayer(s, on) {
   layerPages(s).forEach(p => {
