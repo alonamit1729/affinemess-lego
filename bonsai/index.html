@@ -121,8 +121,16 @@ button, .am-link { font-family:var(--mono); font-size:10.5px; letter-spacing:.1e
          color:var(--muted); background:transparent; border:1px solid var(--am-line); border-radius:3px; padding:8px 11px;
          cursor:pointer; white-space:nowrap; text-decoration:none; display:inline-block; transition:color .2s, border-color .2s, background .2s; }
 button:hover, .am-link:hover, button:focus-visible, .am-link:focus-visible { color:var(--am-accent); border-color:var(--am-accent); background:#FFFAEC; outline:none; }
-button.primary { color:var(--panel); background:var(--ink); border-color:var(--ink); }
-button.primary:hover { color:var(--panel); background:var(--am-accent-deep); border-color:var(--am-accent-deep); }
+/* filled means on: the main action has the accent outline, never a fill */
+button.primary { color:var(--am-accent-deep); background:transparent; border-color:var(--am-accent); }
+button.primary:hover, button.primary:focus-visible { color:var(--am-accent); background:#FFFAEC; border-color:var(--am-accent); }
+/* a mode with a word on it carries a switch, and its label never changes (filled means on) */
+#zoom:not([hidden]) { display:inline-flex; align-items:center; gap:7px; }
+#zoom:not([hidden])::before { content:''; flex:none; width:20px; height:11px; border:1px solid var(--am-faint); border-radius:6px;
+  background:radial-gradient(circle at 4.5px 50%, var(--am-faint) 0 2.8px, transparent 3.4px); }
+#zoom:not([hidden])[aria-pressed="true"] { color:var(--ink); background:#FFFAEC; border-color:var(--ink); }
+#zoom:not([hidden])[aria-pressed="true"]::before { border-color:var(--ink); background:radial-gradient(circle at 13.5px 50%, var(--panel) 0 2.8px, transparent 3.4px) var(--ink); }
+#zoom:not([hidden]):not(:disabled):hover, #zoom:not([hidden]):not(:disabled):focus-visible { color:var(--am-accent); border-color:var(--am-accent); }
 button:disabled { opacity:.4; }
 .slider input { accent-color:var(--am-accent); }
 .slider label, .slider .pct { font-family:var(--mono); }
@@ -420,7 +428,7 @@ function show(i) {
     const tops = new Set(bricks.filter(b => visible(b) && placed[b.n] < i).flatMap(b => cellsOf(b).map(c => c + "," + (b.z + b.H)))), at = p.ids.filter(b => visible(b) && cellsOf(b).some(c => tops.has(c + "," + b.z)));
     $("mapwrap").innerHTML = minis(p) + `<div class="maphead">On the tree:</div>` + layerMap({ ...p, k: Math.min(...at.map(b => b.z)) }, at) + `<div style="padding:4px 10px 8px">${leafTable(leavesOf(p))}</div>`;
   } else { const q = { x: D.prop.x, y: D.prop.y, z: D.prop.z, w: 2, h: 2, H: 1, s: {}, k: "tile", hex: "#e0402a", n: -1, t: 0 }; $("mapwrap").innerHTML = layerMap({ ...p, k: D.prop.z }, [q]); }
-  const zoomable = p.t !== "unit"; $("zoom").hidden = !zoomable; if (!zoomable) $("mapwrap").classList.remove("zoom");
+  const zoomable = p.t !== "unit"; $("zoom").hidden = !zoomable; if (!zoomable) { $("mapwrap").classList.remove("zoom"); $("zoom").setAttribute("aria-pressed", false); }
   const tot = p.items.filter(visible).length, m = PLACED.size; $("info").innerHTML = !tap || !tot ? "" : isDone(p) ? "" : m ? `${m} of ${tot} placed` : "Tap a piece on the map once you've placed it.";
   const sw = (bg, bd) => `<span class="sw" style="background:${bg};border:${bd}"></span>`; let lg = "";
   if (p.t === "layer") { if (p.ids.length) lg += `<span>${sw(p.ids[0].hex, "1px solid #1e1810")}new: place on top</span>`; if (p.up.length) lg += `<span>${sw("rgba(30,143,230,.3)", "1.5px dashed #0b5ea8")}press on from below first</span>`; if (p.units) lg += `<span>${sw("#fff", "2px solid " + PURPLE)}sub-build ${p.units.join(", ")}</span><span>${sw("none", "1.5px dashed " + PURPLE)}its lower pieces</span>`; lg += `<span>${sw("none", "1px dashed #a99")}layer below</span>`; if (p.items.some(b => b.k === "slope")) lg += `<span>› points to a slope's high side</span>`; }
@@ -437,7 +445,7 @@ $("range").max = N; $("prev").onclick = () => show(page - 1); $("next").onclick 
 const LB = document.createElement("div"); LB.id = "lightbox"; LB.innerHTML = '<img alt="">'; document.body.appendChild(LB);
 ["shot", "below", "cover"].forEach(id => $(id).addEventListener("click", e => { const img = e.currentTarget, r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, W = Math.max(img.naturalWidth, r.width * 2.2), H = W * img.naturalHeight / img.naturalWidth, big = LB.firstChild; big.src = img.src; big.alt = img.alt; big.style.width = W + "px"; big.style.height = H + "px"; LB.classList.add("open"); LB.scrollLeft = fx * W - innerWidth / 2; LB.scrollTop = fy * H - innerHeight / 2; }));
 LB.addEventListener("click", () => LB.classList.remove("open"));
-$("zoom").onclick = e => { const z = $("mapwrap").classList.toggle("zoom"); e.target.setAttribute("aria-pressed", z); e.target.textContent = z ? "Fit" : "Zoom"; };
+$("zoom").onclick = e => { const z = $("mapwrap").classList.toggle("zoom"); e.target.setAttribute("aria-pressed", z); };
 addEventListener("keydown", e => { if (e.key === "Escape") LB.classList.remove("open"); if (e.target.tagName === "INPUT") return; if (e.key === "ArrowRight") show(page + 1); if (e.key === "ArrowLeft") show(page - 1); });
 const fromHash = () => { const m = location.hash.match(/^#step-(\d+)$/); show(m ? +m[1] - 1 : -1); }; addEventListener("hashchange", fromHash); fromHash();
 (function () {   // "Full screen": the steps on their own in a new tab (?view=full)

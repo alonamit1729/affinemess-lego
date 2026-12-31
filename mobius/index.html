@@ -121,8 +121,16 @@ button, .am-link { font-family:var(--mono); font-size:10.5px; letter-spacing:.1e
          color:var(--muted); background:transparent; border:1px solid var(--am-line); border-radius:3px; padding:8px 11px;
          cursor:pointer; white-space:nowrap; text-decoration:none; display:inline-block; transition:color .2s, border-color .2s, background .2s; }
 button:hover, .am-link:hover, button:focus-visible, .am-link:focus-visible { color:var(--am-accent); border-color:var(--am-accent); background:#FFFAEC; outline:none; }
-button.primary { color:var(--panel); background:var(--ink); border-color:var(--ink); }
-button.primary:hover { color:var(--panel); background:var(--am-accent-deep); border-color:var(--am-accent-deep); }
+/* filled means on: the main action has the accent outline, never a fill */
+button.primary { color:var(--am-accent-deep); background:transparent; border-color:var(--am-accent); }
+button.primary:hover, button.primary:focus-visible { color:var(--am-accent); background:#FFFAEC; border-color:var(--am-accent); }
+/* a mode with a word on it carries a switch, and its label never changes (filled means on) */
+#zoom:not([hidden]) { display:inline-flex; align-items:center; gap:7px; }
+#zoom:not([hidden])::before { content:''; flex:none; width:20px; height:11px; border:1px solid var(--am-faint); border-radius:6px;
+  background:radial-gradient(circle at 4.5px 50%, var(--am-faint) 0 2.8px, transparent 3.4px); }
+#zoom:not([hidden])[aria-pressed="true"] { color:var(--ink); background:#FFFAEC; border-color:var(--ink); }
+#zoom:not([hidden])[aria-pressed="true"]::before { border-color:var(--ink); background:radial-gradient(circle at 13.5px 50%, var(--panel) 0 2.8px, transparent 3.4px) var(--ink); }
+#zoom:not([hidden]):not(:disabled):hover, #zoom:not([hidden]):not(:disabled):focus-visible { color:var(--am-accent); border-color:var(--am-accent); }
 button:disabled { opacity:.4; }
 .slider input { accent-color:var(--am-accent); }
 .slider label, .slider .pct { font-family:var(--mono); }
@@ -706,7 +714,7 @@ function openLB(img, e) {
 ["shot", "below"].forEach(id => $(id).addEventListener("click", e => openLB(e.currentTarget, e)));
 LB.addEventListener("click", () => LB.classList.remove("open"));
 addEventListener("keydown", e => { if (e.key === "Escape") LB.classList.remove("open"); });
-$("zoom").onclick = e => { const z = $("mapwrap").classList.toggle("zoom"); e.target.setAttribute("aria-pressed", z); e.target.textContent = z ? "Fit" : "Zoom"; };
+$("zoom").onclick = e => { const z = $("mapwrap").classList.toggle("zoom"); e.target.setAttribute("aria-pressed", z); };
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") return;
   if (e.key === "ArrowRight") show(page + 1);

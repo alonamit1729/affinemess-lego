@@ -38,8 +38,14 @@ h1 { font-size: 19px; font-weight: 400; font-style: italic; margin: 0; font-vari
 .ctl button:hover, .am-link:hover { border-color: var(--accent); }
 .seg button[aria-pressed="true"] { background: var(--bar-ink); color: var(--bar); }
 .seg button:focus-visible, .ctl button:focus-visible, input:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
-.ctl { display: flex; gap: 8px; align-items: center; margin-left: auto; }
-.ctl button[aria-pressed="true"] { background: var(--bar-ink); color: var(--bar); border-color: var(--bar-ink); }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+/* a mode with a word on it carries a switch, and its label never changes (filled means on) */
+.ctl button[aria-pressed]:not([hidden]) { display:inline-flex; align-items:center; gap:7px; }
+.ctl button[aria-pressed]:not([hidden])::before { content:''; flex:none; width:20px; height:11px; border:1px solid var(--muted); border-radius:6px;
+  background:radial-gradient(circle at 4.5px 50%, var(--muted) 0 2.8px, transparent 3.4px); }
+.ctl button[aria-pressed="true"]:not([hidden]) { color:var(--bar-ink); background:#FFFAEC; border-color:var(--bar-ink); }
+.ctl button[aria-pressed="true"]:not([hidden])::before { border-color:var(--bar-ink); background:radial-gradient(circle at 13.5px 50%, var(--bar) 0 2.8px, transparent 3.4px) var(--bar-ink); }
+.ctl button[aria-pressed]:not([hidden]):not(:disabled):hover, .ctl button[aria-pressed]:not([hidden]):not(:disabled):focus-visible { color:var(--accent); border-color:var(--accent); }
 #stage { position: relative; flex: 1; min-height: 320px; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .hint { position: absolute; left: 16px; top: 12px; font-family: var(--mono); font-size: 11px; color: var(--muted); background: rgba(255,255,255,.7); padding: 4px 8px; border-radius: 6px; }
